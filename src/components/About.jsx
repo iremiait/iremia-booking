@@ -10,8 +10,9 @@ const ALIGN_CLASSES = {
 // Preset di spaziatura: tutte le misure della sezione dipendono da qui
 const SPACING = {
   compact: {
-    section: 'py-8 md:py-10',
-    header: 'mb-5 md:mb-6',
+    section: 'py-6 md:py-8',
+    card: 'p-5 md:p-6',
+    header: 'mb-4 md:mb-5',
     title: 'text-2xl md:text-3xl mb-2',
     subtitle: 'text-base md:text-lg',
     text: 'text-[15px] leading-normal',
@@ -20,29 +21,31 @@ const SPACING = {
     stack: 'space-y-4',
     highlights: 'mt-4 space-y-2',
     cta: 'mt-4',
-    imgSide: 'h-52 md:h-[280px]',
-    imgTop: 'h-40 md:h-56',
-    imgWrap: 'h-52 md:h-64'
+    imgSide: 'h-52 md:h-[260px]',
+    imgTop: 'h-40 md:h-52',
+    imgWrap: 'h-52 md:h-60'
   },
   normal: {
-    section: 'py-12 md:py-14',
-    header: 'mb-8 md:mb-10',
-    title: 'text-3xl md:text-4xl mb-3',
+    section: 'py-10 md:py-12',
+    card: 'p-6 md:p-8',
+    header: 'mb-6 md:mb-8',
+    title: 'text-3xl mb-3',
     subtitle: 'text-lg md:text-xl',
-    text: 'text-base md:text-lg leading-relaxed',
+    text: 'text-base leading-relaxed',
     paragraph: 'mb-3',
     gap: 'gap-8',
     stack: 'space-y-6',
     highlights: 'mt-5 space-y-3',
     cta: 'mt-5',
-    imgSide: 'h-64 md:h-[360px]',
-    imgTop: 'h-48 md:h-72',
-    imgWrap: 'h-64 md:h-80'
+    imgSide: 'h-64 md:h-[320px]',
+    imgTop: 'h-48 md:h-64',
+    imgWrap: 'h-64 md:h-72'
   },
   wide: {
     section: 'py-16 md:py-20',
-    header: 'mb-12 md:mb-16',
-    title: 'text-4xl md:text-5xl mb-4',
+    card: 'p-8 md:p-12',
+    header: 'mb-10 md:mb-12',
+    title: 'text-3xl md:text-4xl mb-4',
     subtitle: 'text-xl',
     text: 'text-lg leading-relaxed',
     paragraph: 'mb-5',
@@ -50,9 +53,9 @@ const SPACING = {
     stack: 'space-y-8',
     highlights: 'mt-8 space-y-4',
     cta: 'mt-8',
-    imgSide: 'h-80 md:h-[500px]',
-    imgTop: 'h-56 md:h-96',
-    imgWrap: 'h-72 md:h-[420px]'
+    imgSide: 'h-80 md:h-[420px]',
+    imgTop: 'h-56 md:h-80',
+    imgWrap: 'h-72 md:h-[380px]'
   }
 };
 
@@ -73,7 +76,7 @@ export const AboutContent = ({ data, withId = true }) => {
     layout === 'image-top' ? s.imgTop : layout === 'image-wrap' ? s.imgWrap : s.imgSide;
 
   const imageBlock = hasImage ? (
-    <div className="relative rounded-2xl overflow-hidden shadow-xl">
+    <div className="relative rounded-2xl overflow-hidden shadow-lg">
       <img src={data.image_url} alt={data.title} className={`w-full ${imageHeight} object-cover`} />
       <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none"></div>
     </div>
@@ -128,19 +131,19 @@ export const AboutContent = ({ data, withId = true }) => {
   let body;
   if (!hasImage) {
     // Solo testo (scelto, oppure nessuna foto caricata)
-    body = <div className="max-w-3xl mx-auto">{textBlock}</div>;
+    body = <div>{textBlock}</div>;
   } else if (layout === 'image-top') {
     body = (
-      <div className={`max-w-4xl mx-auto ${s.stack}`}>
+      <div className={s.stack}>
         {imageBlock}
-        <div className="max-w-3xl mx-auto">{textBlock}</div>
+        {textBlock}
       </div>
     );
   } else if (layout === 'image-wrap') {
     // La foto sta a lato e il testo la "avvolge": niente foto sola quando il testo è lungo
     body = (
       <div className="flow-root">
-        <div className="md:float-left md:w-5/12 md:mr-8 mb-4">{imageBlock}</div>
+        <div className="md:float-left md:w-5/12 md:mr-6 mb-4">{imageBlock}</div>
         {textBlock}
       </div>
     );
@@ -154,25 +157,30 @@ export const AboutContent = ({ data, withId = true }) => {
     );
   }
 
+  // Stessa scheda di "L'Appartamento": larghezza max-w-4xl, sfondo card, bordo sottile
   return (
-    <section
-      id={withId ? 'about' : undefined}
-      className={s.section}
-      style={{ backgroundColor: 'var(--color-bg-secondary)' }}
-    >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className={`text-center ${s.header}`}>
-          <h2 className={`${s.title} font-light`} style={{ color: 'var(--color-text-primary)' }}>
-            {data.title}
-          </h2>
-          {data.subtitle && (
-            <p className={`${s.subtitle} max-w-3xl mx-auto`} style={{ color: 'var(--color-text-secondary)' }}>
-              {data.subtitle}
-            </p>
-          )}
-        </div>
+    <section id={withId ? 'about' : undefined} className={s.section}>
+      <div className="max-w-4xl mx-auto px-4">
+        <div
+          className={`rounded-lg shadow-sm ${s.card}`}
+          style={{
+            backgroundColor: 'var(--color-bg-card)',
+            border: '1px solid var(--color-primary-100)'
+          }}
+        >
+          <div className={`text-center ${s.header}`}>
+            <h3 className={`${s.title} font-light`} style={{ color: 'var(--color-text-primary)' }}>
+              {data.title}
+            </h3>
+            {data.subtitle && (
+              <p className={`${s.subtitle} max-w-3xl mx-auto`} style={{ color: 'var(--color-text-secondary)' }}>
+                {data.subtitle}
+              </p>
+            )}
+          </div>
 
-        {body}
+          {body}
+        </div>
       </div>
     </section>
   );
@@ -195,8 +203,8 @@ const About = () => {
   };
 
   if (loading) return (
-    <section className="py-12" style={{ backgroundColor: 'var(--color-bg-secondary)' }}>
-      <div className="max-w-7xl mx-auto px-4 text-center">
+    <section className="py-12">
+      <div className="max-w-4xl mx-auto px-4 text-center">
         <div
           className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-t-transparent"
           style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }}
