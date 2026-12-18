@@ -7,37 +7,90 @@ const ALIGN_CLASSES = {
   justify: 'text-justify'
 };
 
+// Preset di spaziatura: tutte le misure della sezione dipendono da qui
+const SPACING = {
+  compact: {
+    section: 'py-8 md:py-10',
+    header: 'mb-5 md:mb-6',
+    title: 'text-2xl md:text-3xl mb-2',
+    subtitle: 'text-base md:text-lg',
+    text: 'text-[15px] leading-normal',
+    paragraph: 'mb-2',
+    gap: 'gap-6',
+    stack: 'space-y-4',
+    highlights: 'mt-4 space-y-2',
+    cta: 'mt-4',
+    imgSide: 'h-52 md:h-[280px]',
+    imgTop: 'h-40 md:h-56',
+    imgWrap: 'h-52 md:h-64'
+  },
+  normal: {
+    section: 'py-12 md:py-14',
+    header: 'mb-8 md:mb-10',
+    title: 'text-3xl md:text-4xl mb-3',
+    subtitle: 'text-lg md:text-xl',
+    text: 'text-base md:text-lg leading-relaxed',
+    paragraph: 'mb-3',
+    gap: 'gap-8',
+    stack: 'space-y-6',
+    highlights: 'mt-5 space-y-3',
+    cta: 'mt-5',
+    imgSide: 'h-64 md:h-[360px]',
+    imgTop: 'h-48 md:h-72',
+    imgWrap: 'h-64 md:h-80'
+  },
+  wide: {
+    section: 'py-16 md:py-20',
+    header: 'mb-12 md:mb-16',
+    title: 'text-4xl md:text-5xl mb-4',
+    subtitle: 'text-xl',
+    text: 'text-lg leading-relaxed',
+    paragraph: 'mb-5',
+    gap: 'gap-12',
+    stack: 'space-y-8',
+    highlights: 'mt-8 space-y-4',
+    cta: 'mt-8',
+    imgSide: 'h-80 md:h-[500px]',
+    imgTop: 'h-56 md:h-96',
+    imgWrap: 'h-72 md:h-[420px]'
+  }
+};
+
 // Componente "di sola visualizzazione": usato sia dal sito sia dall'anteprima in dashboard
 export const AboutContent = ({ data, withId = true }) => {
   const layout = data.layout || 'image-left';
   const align = ALIGN_CLASSES[data.text_align] || ALIGN_CLASSES.left;
+  const s = SPACING[data.spacing] || SPACING.compact;
   const hasImage = Boolean(data.image_url) && layout !== 'text-only';
 
-  const imageClass =
-    layout === 'image-top'
-      ? 'w-full h-48 md:h-72 object-cover'
-      : layout === 'image-wrap'
-      ? 'w-full h-64 md:h-80 object-cover'
-      : 'w-full h-64 md:h-[360px] object-cover';
+  // Un paragrafo = testo separato da una o più righe vuote (senza "righe vuote" intere tra i paragrafi)
+  const paragraphs = (data.description || '')
+    .split(/\n\s*\n/)
+    .map(p => p.trim())
+    .filter(Boolean);
+
+  const imageHeight =
+    layout === 'image-top' ? s.imgTop : layout === 'image-wrap' ? s.imgWrap : s.imgSide;
 
   const imageBlock = hasImage ? (
     <div className="relative rounded-2xl overflow-hidden shadow-xl">
-      <img src={data.image_url} alt={data.title} className={imageClass} />
+      <img src={data.image_url} alt={data.title} className={`w-full ${imageHeight} object-cover`} />
       <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none"></div>
     </div>
   ) : null;
 
   const textBlock = (
     <div className={align}>
-      <p
-        className="leading-relaxed whitespace-pre-wrap text-base md:text-lg"
-        style={{ color: 'var(--color-text-secondary)' }}
-      >
-        {data.description}
-      </p>
+      <div className={s.text} style={{ color: 'var(--color-text-secondary)' }}>
+        {paragraphs.map((paragraph, index) => (
+          <p key={index} className={`whitespace-pre-line ${s.paragraph} last:mb-0`}>
+            {paragraph}
+          </p>
+        ))}
+      </div>
 
       {data.highlights && data.highlights.length > 0 && (
-        <div className="mt-5 space-y-3 text-left">
+        <div className={`${s.highlights} text-left`}>
           {data.highlights.map((highlight, index) => (
             <div key={index} className="flex items-start gap-3">
               <div
@@ -57,7 +110,7 @@ export const AboutContent = ({ data, withId = true }) => {
       )}
 
       {data.cta_text && data.cta_link && (
-        <div className="mt-5 clear-both">
+        <div className={`${s.cta} clear-both`}>
           <a
             href={data.cta_link}
             className="inline-block text-white px-6 py-2.5 rounded-lg transition-all shadow-md hover:opacity-90"
@@ -78,7 +131,7 @@ export const AboutContent = ({ data, withId = true }) => {
     body = <div className="max-w-3xl mx-auto">{textBlock}</div>;
   } else if (layout === 'image-top') {
     body = (
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className={`max-w-4xl mx-auto ${s.stack}`}>
         {imageBlock}
         <div className="max-w-3xl mx-auto">{textBlock}</div>
       </div>
@@ -94,7 +147,7 @@ export const AboutContent = ({ data, withId = true }) => {
   } else {
     const imageFirst = layout === 'image-left';
     body = (
-      <div className="grid md:grid-cols-2 gap-8 items-center">
+      <div className={`grid md:grid-cols-2 ${s.gap} items-center`}>
         <div className={imageFirst ? 'order-2 md:order-1' : 'order-2'}>{imageBlock}</div>
         <div className={imageFirst ? 'order-1 md:order-2' : 'order-1'}>{textBlock}</div>
       </div>
@@ -104,22 +157,19 @@ export const AboutContent = ({ data, withId = true }) => {
   return (
     <section
       id={withId ? 'about' : undefined}
-      className="py-12 md:py-14"
+      className={s.section}
       style={{
         background:
           'linear-gradient(135deg, var(--color-primary-50), var(--color-bg-secondary), var(--color-primary-50))'
       }}
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-8 md:mb-10">
-          <h2
-            className="text-3xl md:text-4xl font-light mb-3"
-            style={{ color: 'var(--color-text-primary)' }}
-          >
+        <div className={`text-center ${s.header}`}>
+          <h2 className={`${s.title} font-light`} style={{ color: 'var(--color-text-primary)' }}>
             {data.title}
           </h2>
           {data.subtitle && (
-            <p className="text-lg md:text-xl max-w-3xl mx-auto" style={{ color: 'var(--color-text-secondary)' }}>
+            <p className={`${s.subtitle} max-w-3xl mx-auto`} style={{ color: 'var(--color-text-secondary)' }}>
               {data.subtitle}
             </p>
           )}
