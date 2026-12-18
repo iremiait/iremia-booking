@@ -130,7 +130,8 @@ const AboutManager = () => {
           cta_text: data.cta_text || '',
           cta_link: data.cta_link || '',
           layout: data.layout || 'image-left',
-          text_align: data.text_align || 'left'
+          text_align: data.text_align || 'left',
+          spacing: data.spacing || 'compact'
         });
       }
     } catch (error) {
@@ -287,6 +288,30 @@ const AboutManager = () => {
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* Spaziatura */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Spaziatura della sezione</label>
+              <div className="inline-flex rounded-lg border border-gray-300 overflow-hidden">
+                {SPACING_OPTIONS.map(option => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => updateField('spacing', option.value)}
+                    className={`px-4 py-2 text-sm transition ${
+                      formData.spacing === option.value
+                        ? 'bg-teal-600 text-white'
+                        : 'bg-white text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-gray-500 mt-1">
+                Regola margini, dimensione del testo e altezza della foto. Le righe vuote tra i paragrafi vengono ridotte automaticamente.
+              </p>
             </div>
 
             {/* Upload immagine */}
