@@ -18,6 +18,12 @@ const ALIGN_OPTIONS = [
   { value: 'justify', label: 'Giustificato' }
 ];
 
+const SPACING_OPTIONS = [
+  { value: 'compact', label: 'Compatta' },
+  { value: 'normal', label: 'Normale' },
+  { value: 'wide', label: 'Ampia' }
+];
+
 // Mini-schema che mostra com'è disposto il layout
 const LayoutThumb = ({ type }) => {
   const photo = 'bg-teal-300 rounded-sm';
@@ -101,7 +107,8 @@ const AboutManager = () => {
     cta_text: '',
     cta_link: '',
     layout: 'image-left',
-    text_align: 'left'
+    text_align: 'left',
+    spacing: 'compact'
   });
 
   const [newHighlight, setNewHighlight] = useState('');
