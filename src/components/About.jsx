@@ -7,6 +7,18 @@ const ALIGN_CLASSES = {
   justify: 'text-justify'
 };
 
+// Foto inserite nel testo: larghezza massima e margine sopra/sotto
+const PHOTO_SIZES = {
+  small: 'max-w-xs',
+  medium: 'max-w-md',
+  full: 'max-w-full'
+};
+const PHOTO_MARGIN = {
+  compact: 'my-3',
+  normal: 'my-4',
+  wide: 'my-6'
+};
+
 // Preset di spaziatura: tutte le misure della sezione dipendono da qui
 const SPACING = {
   compact: {
@@ -66,11 +78,25 @@ export const AboutContent = ({ data, withId = true }) => {
   const s = SPACING[data.spacing] || SPACING.compact;
   const hasImage = Boolean(data.image_url) && layout !== 'text-only';
 
+  const extraImages = Array.isArray(data.extra_images) ? data.extra_images : [];
+  const photoMargin = PHOTO_MARGIN[data.spacing] || PHOTO_MARGIN.compact;
+
+  // Il testo può contenere segnaposto [foto:1], [foto:2]...: vengono sostituiti dalle foto extra.
   // Un paragrafo = testo separato da una o più righe vuote (senza "righe vuote" intere tra i paragrafi)
-  const paragraphs = (data.description || '')
-    .split(/\n\s*\n/)
-    .map(p => p.trim())
-    .filter(Boolean);
+  const blocks = [];
+  (data.description || '').split(/(\[foto:\d+\])/).forEach(part => {
+    const match = part.match(/^\[foto:(\d+)\]$/);
+    if (match) {
+      const photo = extraImages[Number(match[1]) - 1];
+      if (photo && photo.url) blocks.push({ type: 'photo', photo });
+    } else {
+      part
+        .split(/\n\s*\n/)
+        .map(p => p.trim())
+        .filter(Boolean)
+        .forEach(text => blocks.push({ type: 'text', text }));
+    }
+  });
 
   const imageHeight =
     layout === 'image-top' ? s.imgTop : layout === 'image-wrap' ? s.imgWrap : s.imgSide;
@@ -85,11 +111,27 @@ export const AboutContent = ({ data, withId = true }) => {
   const textBlock = (
     <div className={align}>
       <div className={s.text} style={{ color: 'var(--color-text-secondary)' }}>
-        {paragraphs.map((paragraph, index) => (
-          <p key={index} className={`whitespace-pre-line ${s.paragraph} last:mb-0`}>
-            {paragraph}
-          </p>
-        ))}
+        {blocks.map((block, index) =>
+          block.type === 'photo' ? (
+            <figure
+              key={index}
+              className={`flow-root ${PHOTO_SIZES[block.photo.size] || PHOTO_SIZES.medium} mx-auto ${photoMargin}`}
+            >
+              <img
+                src={block.photo.url}
+                alt={block.photo.caption || data.title}
+                className="w-full h-auto rounded-xl shadow-md"
+              />
+              {block.photo.caption && (
+                <figcaption className="text-xs mt-1.5 text-center">{block.photo.caption}</figcaption>
+              )}
+            </figure>
+          ) : (
+            <p key={index} className={`whitespace-pre-line ${s.paragraph} last:mb-0`}>
+              {block.text}
+            </p>
+          )
+        )}
       </div>
 
       {data.highlights && data.highlights.length > 0 && (
