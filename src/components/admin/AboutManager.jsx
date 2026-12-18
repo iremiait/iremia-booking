@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Save, Image as ImageIcon, Trash2, Plus, Upload } from 'lucide-react';
 import { contentService } from '../../lib/contentService';
 import { uploadService } from '../../lib/uploadService';
@@ -16,6 +16,12 @@ const ALIGN_OPTIONS = [
   { value: 'left', label: 'A sinistra' },
   { value: 'center', label: 'Centrato' },
   { value: 'justify', label: 'Giustificato' }
+];
+
+const PHOTO_SIZE_OPTIONS = [
+  { value: 'small', label: 'Piccola' },
+  { value: 'medium', label: 'Media' },
+  { value: 'full', label: 'Intera' }
 ];
 
 const SPACING_OPTIONS = [
@@ -108,10 +114,12 @@ const AboutManager = () => {
     cta_link: '',
     layout: 'image-left',
     text_align: 'left',
-    spacing: 'compact'
+    spacing: 'compact',
+    extra_images: []
   });
 
   const [newHighlight, setNewHighlight] = useState('');
+  const descriptionRef = useRef(null);
 
   useEffect(() => { loadAbout(); }, []);
 
@@ -131,7 +139,8 @@ const AboutManager = () => {
           cta_link: data.cta_link || '',
           layout: data.layout || 'image-left',
           text_align: data.text_align || 'left',
-          spacing: data.spacing || 'compact'
+          spacing: data.spacing || 'compact',
+          extra_images: Array.isArray(data.extra_images) ? data.extra_images : []
         });
       }
     } catch (error) {
@@ -178,6 +187,74 @@ const AboutManager = () => {
 
   const updateField = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  // --- Foto da inserire dentro il testo ---
+  const handleExtraImagesUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length === 0) return;
+    setUploading(true);
+    try {
+      const uploaded = [];
+      for (const file of files) {
+        const url = await uploadService.uploadImage(file);
+        if (url) uploaded.push({ url, size: 'medium', caption: '' });
+      }
+      if (uploaded.length > 0) {
+        setFormData(prev => ({ ...prev, extra_images: [...prev.extra_images, ...uploaded] }));
+      }
+    } catch (error) {
+      alert('❌ Errore durante l\'upload: ' + error.message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const updateExtraImage = (index, field, value) => {
+    setFormData(prev => ({
+      ...prev,
+      extra_images: prev.extra_images.map((img, i) => (i === index ? { ...img, [field]: value } : img))
+    }));
+  };
+
+  // Elimina la foto e aggiorna i segnaposto nel testo: [foto:N] della foto eliminata sparisce, i successivi scalano di uno
+  const removeExtraImage = (index) => {
+    const removedNumber = index + 1;
+    setFormData(prev => ({
+      ...prev,
+      extra_images: prev.extra_images.filter((_, i) => i !== index),
+      description: prev.description
+        .replace(/\[foto:(\d+)\]/g, (match, n) => {
+          const num = Number(n);
+          if (num === removedNumber) return '';
+          return num > removedNumber ? `[foto:${num - 1}]` : match;
+        })
+        .replace(/\n{3,}/g, '\n\n')
+    }));
+  };
+
+  // Inserisce [foto:N] nel punto in cui si trova il cursore nella descrizione
+  const insertPhotoMarker = (number) => {
+    const marker = `[foto:${number}]`;
+    const textarea = descriptionRef.current;
+    const current = formData.description;
+    const start = textarea ? textarea.selectionStart : current.length;
+    const end = textarea ? textarea.selectionEnd : current.length;
+    const before = current.slice(0, start).replace(/\s+$/, '');
+    const after = current.slice(end).replace(/^\s+/, '');
+    const prefix = before ? '\n\n' : '';
+    const suffix = after ? '\n\n' : '';
+
+    updateField('description', `${before}${prefix}${marker}${suffix}${after}`);
+
+    setTimeout(() => {
+      if (textarea) {
+        const position = before.length + prefix.length + marker.length;
+        textarea.focus();
+        textarea.setSelectionRange(position, position);
+      }
+    }, 0);
   };
 
   const addHighlight = () => {
@@ -235,6 +312,7 @@ const AboutManager = () => {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Descrizione *</label>
               <textarea
+                ref={descriptionRef}
                 value={formData.description}
                 onChange={(e) => updateField('description', e.target.value)}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent h-40"
@@ -242,6 +320,94 @@ const AboutManager = () => {
                 required
               />
               <p className="text-xs text-gray-500 mt-1">{formData.description.length} caratteri</p>
+            </div>
+
+            {/* Foto nel testo */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                <ImageIcon size={16} className="inline mr-1" />
+                Foto nel testo
+              </label>
+              <p className="text-xs text-gray-500 mb-3">
+                Carica le foto, poi clicca nella descrizione nel punto desiderato e premi "Inserisci nel testo".
+                Nel testo comparirà un segnaposto tipo <span className="font-mono">[foto:1]</span>, che sul sito diventa la foto.
+              </p>
+
+              <label className="cursor-pointer block mb-4">
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-teal-500 transition text-center">
+                  <Upload className="mx-auto mb-1 text-gray-400" size={24} />
+                  <p className="text-sm text-gray-600">
+                    {uploading ? '⏳ Caricamento...' : '📤 Carica una o più foto'}
+                  </p>
+                </div>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleExtraImagesUpload}
+                  className="hidden"
+                  disabled={uploading}
+                />
+              </label>
+
+              {formData.extra_images.length > 0 && (
+                <div className="space-y-3">
+                  {formData.extra_images.map((img, index) => (
+                    <div key={index} className="flex flex-col sm:flex-row gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                      <img src={img.url} alt={`Foto ${index + 1}`} className="w-full sm:w-28 h-24 object-cover rounded-lg" />
+                      <div className="flex-1 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-gray-700">
+                            Foto {index + 1} <span className="font-mono text-xs text-gray-500">[foto:{index + 1}]</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => removeExtraImage(index)}
+                            className="p-1 text-red-600 hover:bg-red-50 rounded"
+                            title="Elimina foto"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="inline-flex rounded-lg border border-gray-300 overflow-hidden">
+                            {PHOTO_SIZE_OPTIONS.map(option => (
+                              <button
+                                key={option.value}
+                                type="button"
+                                onClick={() => updateExtraImage(index, 'size', option.value)}
+                                className={`px-3 py-1 text-xs transition ${
+                                  (img.size || 'medium') === option.value
+                                    ? 'bg-teal-600 text-white'
+                                    : 'bg-white text-gray-700 hover:bg-gray-50'
+                                }`}
+                              >
+                                {option.label}
+                              </button>
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => insertPhotoMarker(index + 1)}
+                            className="px-3 py-1 text-xs bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition"
+                          >
+                            Inserisci nel testo
+                          </button>
+                        </div>
+
+                        <input
+                          type="text"
+                          value={img.caption || ''}
+                          onChange={(e) => updateExtraImage(index, 'caption', e.target.value)}
+                          className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                          placeholder="Didascalia (opzionale)"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Layout */}
