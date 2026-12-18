@@ -139,7 +139,7 @@ export const AboutContent = ({ data, withId = true }) => {
   } else if (layout === 'image-wrap') {
     // La foto sta a lato e il testo la "avvolge": niente foto sola quando il testo è lungo
     body = (
-      <div className="max-w-5xl mx-auto flow-root">
+      <div className="flow-root">
         <div className="md:float-left md:w-5/12 md:mr-8 mb-4">{imageBlock}</div>
         {textBlock}
       </div>
@@ -158,12 +158,9 @@ export const AboutContent = ({ data, withId = true }) => {
     <section
       id={withId ? 'about' : undefined}
       className={s.section}
-      style={{
-        background:
-          'linear-gradient(135deg, var(--color-primary-50), var(--color-bg-secondary), var(--color-primary-50))'
-      }}
+      style={{ backgroundColor: 'var(--color-bg-secondary)' }}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className={`text-center ${s.header}`}>
           <h2 className={`${s.title} font-light`} style={{ color: 'var(--color-text-primary)' }}>
             {data.title}
