@@ -2,6 +2,88 @@ import React, { useState, useEffect } from 'react';
 import { Save, Image as ImageIcon, Trash2, Plus, Upload } from 'lucide-react';
 import { contentService } from '../../lib/contentService';
 import { uploadService } from '../../lib/uploadService';
+import { AboutContent } from '../About';
+
+const LAYOUT_OPTIONS = [
+  { value: 'image-left', label: 'Foto a sinistra' },
+  { value: 'image-right', label: 'Foto a destra' },
+  { value: 'image-top', label: 'Foto in alto' },
+  { value: 'image-wrap', label: 'Testo attorno alla foto' },
+  { value: 'text-only', label: 'Solo testo' }
+];
+
+const ALIGN_OPTIONS = [
+  { value: 'left', label: 'A sinistra' },
+  { value: 'center', label: 'Centrato' },
+  { value: 'justify', label: 'Giustificato' }
+];
+
+// Mini-schema che mostra com'è disposto il layout
+const LayoutThumb = ({ type }) => {
+  const photo = 'bg-teal-300 rounded-sm';
+  const line = 'h-1 bg-gray-300 rounded-full';
+
+  if (type === 'image-left') {
+    return (
+      <div className="flex gap-1.5 h-12 items-center">
+        <div className={`${photo} w-1/3 h-full`}></div>
+        <div className="flex-1 space-y-1">
+          <div className={`${line} w-full`}></div>
+          <div className={`${line} w-5/6`}></div>
+          <div className={`${line} w-full`}></div>
+          <div className={`${line} w-4/6`}></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (type === 'image-right') {
+    return (
+      <div className="flex gap-1.5 h-12 items-center">
+        <div className="flex-1 space-y-1">
+          <div className={`${line} w-full`}></div>
+          <div className={`${line} w-5/6`}></div>
+          <div className={`${line} w-full`}></div>
+          <div className={`${line} w-4/6`}></div>
+        </div>
+        <div className={`${photo} w-1/3 h-full`}></div>
+      </div>
+    );
+  }
+
+  if (type === 'image-top') {
+    return (
+      <div className="h-12 space-y-1">
+        <div className={`${photo} w-full h-6`}></div>
+        <div className={`${line} w-full`}></div>
+        <div className={`${line} w-4/6`}></div>
+      </div>
+    );
+  }
+
+  if (type === 'image-wrap') {
+    return (
+      <div className="h-12 overflow-hidden">
+        <div className={`${photo} float-left w-1/3 h-6 mr-1.5 mb-1`}></div>
+        <div className={`${line} w-full mb-1`}></div>
+        <div className={`${line} w-5/6 mb-1`}></div>
+        <div className={`${line} w-full mb-1`}></div>
+        <div className={`${line} w-full mb-1`}></div>
+        <div className={`${line} w-4/6`}></div>
+      </div>
+    );
+  }
+
+  // text-only
+  return (
+    <div className="h-12 flex flex-col justify-center items-center space-y-1">
+      <div className={`${line} w-5/6`}></div>
+      <div className={`${line} w-full`}></div>
+      <div className={`${line} w-5/6`}></div>
+      <div className={`${line} w-3/6`}></div>
+    </div>
+  );
+};
 
 const AboutManager = () => {
   const [aboutData, setAboutData] = useState(null);
@@ -17,7 +99,9 @@ const AboutManager = () => {
     image_url: '',
     highlights: [],
     cta_text: '',
-    cta_link: ''
+    cta_link: '',
+    layout: 'image-left',
+    text_align: 'left'
   });
 
   const [newHighlight, setNewHighlight] = useState('');
@@ -37,7 +121,9 @@ const AboutManager = () => {
           image_url: data.image_url || '',
           highlights: data.highlights || [],
           cta_text: data.cta_text || '',
-          cta_link: data.cta_link || ''
+          cta_link: data.cta_link || '',
+          layout: data.layout || 'image-left',
+          text_align: data.text_align || 'left'
         });
       }
     } catch (error) {
@@ -150,6 +236,52 @@ const AboutManager = () => {
               <p className="text-xs text-gray-500 mt-1">{formData.description.length} caratteri</p>
             </div>
 
+            {/* Layout */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Layout della sezione</label>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                {LAYOUT_OPTIONS.map(option => {
+                  const selected = formData.layout === option.value;
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => updateField('layout', option.value)}
+                      className={`p-3 rounded-lg border-2 text-left transition ${
+                        selected ? 'border-teal-600 bg-teal-50' : 'border-gray-200 hover:border-teal-300'
+                      }`}
+                    >
+                      <LayoutThumb type={option.value} />
+                      <p className={`text-xs mt-2 ${selected ? 'text-teal-700 font-medium' : 'text-gray-600'}`}>
+                        {option.label}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Allineamento testo */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">Allineamento del testo</label>
+              <div className="inline-flex rounded-lg border border-gray-300 overflow-hidden">
+                {ALIGN_OPTIONS.map(option => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => updateField('text_align', option.value)}
+                    className={`px-4 py-2 text-sm transition ${
+                      formData.text_align === option.value
+                        ? 'bg-teal-600 text-white'
+                        : 'bg-white text-gray-700 hover:bg-gray-50'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Upload immagine */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -245,6 +377,15 @@ const AboutManager = () => {
             </div>
           </div>
         </div>
+
+        {showPreview && (
+          <div className="rounded-xl border border-gray-200 overflow-hidden">
+            <p className="text-xs text-gray-500 bg-gray-50 px-4 py-2 border-b border-gray-200">
+              Anteprima (non ancora salvata)
+            </p>
+            <AboutContent data={formData} withId={false} />
+          </div>
+        )}
 
         <div className="flex justify-between items-center">
           <button type="button" onClick={() => setShowPreview(!showPreview)} className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition">
