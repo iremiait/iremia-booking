@@ -98,7 +98,7 @@ const ContentVisibilityManager = () => {
       'about': '👥', 'hero': '🎯', 'activities': '🎿',
       'restaurants': '🍽️', 'poi': '📍', 'faqs': '❓',
       'house_rules': '🏠', 'contact': '📧',
-      'apartment': '🛏️', 'gallery': '🖼️', 'reviews': '⭐'
+      'apartment': '🛏️', 'gallery': '🖼️', 'reviews': '⭐', 'zone': '🏔️'
     };
     return icons[sectionName] || '📄';
   };
@@ -115,7 +115,8 @@ const ContentVisibilityManager = () => {
       'contact': 'Mostra i contatti e il form di contatto',
       'apartment': 'Mostra la descrizione dell\'appartamento e i servizi (Cosa troverai)',
       'gallery': 'Mostra la galleria fotografica',
-      'reviews': 'Mostra le recensioni degli ospiti'
+      'reviews': 'Mostra le recensioni degli ospiti',
+      'zone': 'Mostra il riquadro "La Zona" con la presentazione del territorio'
     };
     return descriptions[sectionName] || '';
   };
