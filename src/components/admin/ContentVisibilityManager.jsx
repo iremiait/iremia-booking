@@ -97,7 +97,8 @@ const ContentVisibilityManager = () => {
     const icons = {
       'about': '👥', 'hero': '🎯', 'activities': '🎿',
       'restaurants': '🍽️', 'poi': '📍', 'faqs': '❓',
-      'house_rules': '🏠', 'contact': '📧'
+      'house_rules': '🏠', 'contact': '📧',
+      'apartment': '🛏️', 'gallery': '🖼️', 'reviews': '⭐'
     };
     return icons[sectionName] || '📄';
   };
@@ -111,7 +112,10 @@ const ContentVisibilityManager = () => {
       'poi': 'Mostra punti di interesse e luoghi da visitare',
       'faqs': 'Mostra le domande frequenti',
       'house_rules': 'Mostra le regole della casa',
-      'contact': 'Mostra i contatti e il form di contatto'
+      'contact': 'Mostra i contatti e il form di contatto',
+      'apartment': 'Mostra la descrizione dell\'appartamento e i servizi (Cosa troverai)',
+      'gallery': 'Mostra la galleria fotografica',
+      'reviews': 'Mostra le recensioni degli ospiti'
     };
     return descriptions[sectionName] || '';
   };
