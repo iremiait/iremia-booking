@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { contentService } from '../lib/contentService';
 
-const Footer = ({ logoImage }) => {
+const Footer = ({ logoImage, navLinks = [] }) => {
   const [contactData, setContactData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -42,7 +42,7 @@ const Footer = ({ logoImage }) => {
               loading="lazy"
               className="h-24 mb-4 brightness-0 invert"
             />
-            <p className="text-xs mt-2" style={{ color: 'rgba(255,255,255,0.5)' }}>
+            <p className="text-sm mt-2" style={{ color: 'rgba(255,255,255,0.75)' }}>
               {tagline}
             </p>
           </div>
@@ -50,31 +50,40 @@ const Footer = ({ logoImage }) => {
           {/* Contatti */}
           <div>
             <h4 className="text-lg font-medium mb-4">Contatti</h4>
-            <div className="space-y-2 text-sm">
-              <a href={`mailto:${email}`} className="block transition-colors hover:opacity-80" style={{ color: 'rgba(255,255,255,0.75)' }}>
+            <div className="space-y-2 text-base">
+              <a href={`mailto:${email}`} className="block transition-colors hover:opacity-80" style={{ color: 'rgba(255,255,255,0.8)' }}>
                 📧 {email}
               </a>
-              <a href={`tel:${phone}`} className="block transition-colors hover:opacity-80" style={{ color: 'rgba(255,255,255,0.75)' }}>
+              <a href={`tel:${phone}`} className="block transition-colors hover:opacity-80" style={{ color: 'rgba(255,255,255,0.8)' }}>
                 📞 {phone}
               </a>
-              <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="block transition-colors hover:opacity-80" style={{ color: 'rgba(255,255,255,0.75)' }}>
+              <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="block transition-colors hover:opacity-80" style={{ color: 'rgba(255,255,255,0.8)' }}>
                 💬 WhatsApp
               </a>
-              <p className="pt-2" style={{ color: 'rgba(255,255,255,0.5)' }}>
+              <p className="pt-2" style={{ color: 'rgba(255,255,255,0.7)' }}>
                 📍 {addressLine1}, {addressLine2}
               </p>
             </div>
           </div>
 
-          {/* Zona */}
-          <div>
-            <h4 className="text-lg font-medium mb-4">Zona</h4>
-            <div className="space-y-2 text-sm" style={{ color: 'rgba(255,255,255,0.75)' }}>
-              <p>⛷️ Piane di Mocogno</p>
-              <p>🏔️ Cimone (30 min)</p>
-              <p>🥾 Via Vandelli</p>
+          {/* Esplora: stessi link del menu, gestiti dalla scheda Menu della dashboard */}
+          {navLinks.length > 0 && (
+            <div>
+              <h4 className="text-lg font-medium mb-4">Esplora</h4>
+              <div className="space-y-2 text-base">
+                {navLinks.map(link => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="block transition-colors hover:opacity-80"
+                    style={{ color: 'rgba(255,255,255,0.8)' }}
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         <div className="mt-6 pt-6" style={{ borderTop: '1px solid rgba(255,255,255,0.15)' }}>
