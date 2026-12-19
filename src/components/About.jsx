@@ -201,11 +201,7 @@ export const AboutContent = ({ data, withId = true }) => {
 
   // Stessa scheda di "L'Appartamento": larghezza max-w-4xl, sfondo card, bordo sottile
   return (
-    <section
-      id={withId ? 'about' : undefined}
-      className={s.section}
-      style={{ scrollMarginTop: '60px' }}
-    >
+    <section id={withId ? 'about' : undefined} className={s.section}>
       <div className="max-w-4xl mx-auto px-4">
         <div
           className={`rounded-lg shadow-sm ${s.card}`}
