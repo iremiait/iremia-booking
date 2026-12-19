@@ -20,9 +20,9 @@ const HouseRulesManager = () => {
     airbnb_link: 'https://airbnb.it/h/iremia',
     airbnb_button_text: 'Prenota su Airbnb',
     show_booking_section: false,
-    booking_text: 'Preferisci prenotare tramite Booking.com?',
+    booking_text: 'Preferisci prenotare tramite Booking?',
     booking_link: '',
-    booking_button_text: 'Prenota su Booking.com'
+    booking_button_text: 'Prenota su Booking'
   });
 
   const [newRule, setNewRule] = useState({
@@ -52,9 +52,9 @@ const HouseRulesManager = () => {
           airbnb_link: data.airbnb_link || 'https://airbnb.it/h/iremia',
           airbnb_button_text: data.airbnb_button_text || 'Prenota su Airbnb',
           show_booking_section: data.show_booking_section === true,
-          booking_text: data.booking_text || 'Preferisci prenotare tramite Booking.com?',
+          booking_text: data.booking_text || 'Preferisci prenotare tramite Booking?',
           booking_link: data.booking_link || '',
-          booking_button_text: data.booking_button_text || 'Prenota su Booking.com'
+          booking_button_text: data.booking_button_text || 'Prenota su Booking'
         });
       }
     } catch (error) {
@@ -328,10 +328,10 @@ const HouseRulesManager = () => {
           )}
         </div>
 
-        {/* Sezione Booking.com */}
+        {/* Sezione Booking */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
-            <h4 className="text-lg font-medium text-gray-900">Sezione Booking.com</h4>
+            <h4 className="text-lg font-medium text-gray-900">Sezione Booking</h4>
             <label className="flex items-center gap-2 cursor-pointer">
               <input
                 type="checkbox"
@@ -354,13 +354,13 @@ const HouseRulesManager = () => {
                   value={formData.booking_text}
                   onChange={(e) => updateField('booking_text', e.target.value)}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  placeholder="Preferisci prenotare tramite Booking.com?"
+                  placeholder="Preferisci prenotare tramite Booking?"
                 />
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Link Booking.com
+                    Link Booking
                   </label>
                   <input
                     type="url"
@@ -379,13 +379,13 @@ const HouseRulesManager = () => {
                     value={formData.booking_button_text}
                     onChange={(e) => updateField('booking_button_text', e.target.value)}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="Prenota su Booking.com"
+                    placeholder="Prenota su Booking"
                   />
                 </div>
               </div>
               {formData.booking_link.trim() === '' && (
                 <p className="text-sm text-amber-700">
-                  Inserisci il link: finché è vuoto, il pulsante Booking.com non compare sul sito.
+                  Inserisci il link: finché è vuoto, il pulsante Booking non compare sul sito.
                 </p>
               )}
             </div>
@@ -453,7 +453,7 @@ const HouseRulesManager = () => {
                 ))}
               </div>
 
-              {/* Prenotazione: Airbnb e/o Booking.com */}
+              {/* Prenotazione: Airbnb e/o Booking */}
               <BookingOptions data={formData} />
             </div>
           </div>
