@@ -45,3 +45,58 @@ html {
     scroll-padding-top: 100px;
   }
 }
+
+/* =========================================================
+   Effetto 3D leggero per le card
+   Usa i colori del tema (--color-primary): se cambi il tema
+   dalla dashboard, le ombre si adattano da sole.
+   Per disattivarlo basta eliminare questo blocco.
+   ========================================================= */
+:root {
+  /* Valori di riserva per browser senza color-mix */
+  --card-3d-tint: rgba(27, 123, 126, 0.14);
+  --card-3d-tint-strong: rgba(27, 123, 126, 0.24);
+}
+
+@supports (color: color-mix(in srgb, red 50%, transparent)) {
+  :root {
+    --card-3d-tint: color-mix(in srgb, var(--color-primary) 16%, transparent);
+    --card-3d-tint-strong: color-mix(in srgb, var(--color-primary) 26%, transparent);
+  }
+}
+
+/* Card: ombre a strati + riflesso sul bordo alto e ombra interna in basso */
+[style*="--color-bg-card"]:not(.shadow-2xl),
+.rounded-lg.shadow-sm[style*="--color-primary-100"],
+#zona {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 0 rgba(17, 24, 39, 0.03),
+    0 1px 2px rgba(17, 24, 39, 0.06),
+    0 4px 8px -2px var(--card-3d-tint),
+    0 14px 24px -10px var(--card-3d-tint);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Card cliccabili/da sfogliare (Attività, Dintorni, Ristoranti, FAQ): si sollevano al passaggio */
+.group[style*="--color-bg-card"]:hover,
+[class*="hover:shadow"][style*="--color-bg-card"]:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 0 rgba(17, 24, 39, 0.03),
+    0 2px 4px rgba(17, 24, 39, 0.08),
+    0 10px 16px -4px var(--card-3d-tint-strong),
+    0 26px 40px -14px var(--card-3d-tint-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [style*="--color-bg-card"],
+  #zona {
+    transition: none;
+  }
+  .group[style*="--color-bg-card"]:hover,
+  [class*="hover:shadow"][style*="--color-bg-card"]:hover {
+    transform: none;
+  }
+}
