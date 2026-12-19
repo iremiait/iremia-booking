@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Save, Plus, Trash2, Clock, Home } from 'lucide-react';
 import { contentService } from '../../lib/contentService';
+import { BookingOptions } from '../HouseRules';
 
 const HouseRulesManager = () => {
   const [rulesData, setRulesData] = useState(null);
@@ -17,7 +18,11 @@ const HouseRulesManager = () => {
     show_airbnb_section: true,
     airbnb_text: 'Preferisci prenotare tramite Airbnb?',
     airbnb_link: 'https://airbnb.it/h/iremia',
-    airbnb_button_text: 'Prenota su Airbnb'
+    airbnb_button_text: 'Prenota su Airbnb',
+    show_booking_section: false,
+    booking_text: 'Preferisci prenotare tramite Booking.com?',
+    booking_link: '',
+    booking_button_text: 'Prenota su Booking.com'
   });
 
   const [newRule, setNewRule] = useState({
@@ -45,7 +50,11 @@ const HouseRulesManager = () => {
           show_airbnb_section: data.show_airbnb_section !== false,
           airbnb_text: data.airbnb_text || 'Preferisci prenotare tramite Airbnb?',
           airbnb_link: data.airbnb_link || 'https://airbnb.it/h/iremia',
-          airbnb_button_text: data.airbnb_button_text || 'Prenota su Airbnb'
+          airbnb_button_text: data.airbnb_button_text || 'Prenota su Airbnb',
+          show_booking_section: data.show_booking_section === true,
+          booking_text: data.booking_text || 'Preferisci prenotare tramite Booking.com?',
+          booking_link: data.booking_link || '',
+          booking_button_text: data.booking_button_text || 'Prenota su Booking.com'
         });
       }
     } catch (error) {
@@ -319,6 +328,70 @@ const HouseRulesManager = () => {
           )}
         </div>
 
+        {/* Sezione Booking.com */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h4 className="text-lg font-medium text-gray-900">Sezione Booking.com</h4>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.show_booking_section}
+                onChange={(e) => updateField('show_booking_section', e.target.checked)}
+                className="w-5 h-5 text-teal-600 rounded focus:ring-teal-500"
+              />
+              <span className="text-sm font-medium text-gray-700">Mostra sezione</span>
+            </label>
+          </div>
+
+          {formData.show_booking_section && (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Testo introduttivo
+                </label>
+                <input
+                  type="text"
+                  value={formData.booking_text}
+                  onChange={(e) => updateField('booking_text', e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                  placeholder="Preferisci prenotare tramite Booking.com?"
+                />
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Link Booking.com
+                  </label>
+                  <input
+                    type="url"
+                    value={formData.booking_link}
+                    onChange={(e) => updateField('booking_link', e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                    placeholder="https://www.booking.com/hotel/it/..."
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Testo Bottone
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.booking_button_text}
+                    onChange={(e) => updateField('booking_button_text', e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                    placeholder="Prenota su Booking.com"
+                  />
+                </div>
+              </div>
+              {formData.booking_link.trim() === '' && (
+                <p className="text-sm text-amber-700">
+                  Inserisci il link: finché è vuoto, il pulsante Booking.com non compare sul sito.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
         {/* Actions */}
         <div className="flex justify-between items-center">
           <button
@@ -380,22 +453,8 @@ const HouseRulesManager = () => {
                 ))}
               </div>
 
-              {/* Airbnb */}
-              {formData.show_airbnb_section && (
-                <div className="mt-8 pt-8 border-t border-teal-200 text-center">
-                  <p className="text-gray-600 mb-4">{formData.airbnb_text}</p>
-                  <a 
-                    href={formData.airbnb_link}
-                    className="inline-flex items-center gap-2 bg-[#FF5A5F] text-white px-6 py-3 rounded-lg font-medium shadow-md"
-                  >
-                    <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm0 22C6.5 22 2 17.5 2 12S6.5 2 12 2s10 4.5 10 10-4.5 10-10 10z"/>
-                      <path d="M12 6c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6-2.7-6-6-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z"/>
-                    </svg>
-                    {formData.airbnb_button_text}
-                  </a>
-                </div>
-              )}
+              {/* Prenotazione: Airbnb e/o Booking.com */}
+              <BookingOptions data={formData} />
             </div>
           </div>
         )}
