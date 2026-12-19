@@ -18,12 +18,34 @@ import { reviewService } from './lib/reviewService';
 import { contentService } from './lib/contentService';
 import { themeService } from './lib/themeService';
 
-const SECTION_COMPONENTS = {
-  about: About,
-  activities: Activities,
-  restaurants: Restaurants,
-  poi: POI,
-  faqs: FAQs,
+// Ordine di base delle sezioni (usato se manca una riga nella tabella section_visibility)
+const DEFAULT_ORDER = [
+  'hero', 'apartment', 'house_rules', 'about', 'activities',
+  'restaurants', 'poi', 'faqs', 'gallery', 'reviews', 'contact',
+];
+
+// Sezioni sempre mostrate finché non vengono nascoste esplicitamente dalla dashboard
+const ALWAYS_PRESENT = ['hero', 'apartment', 'house_rules', 'gallery', 'reviews', 'contact'];
+
+// Costruisce l'elenco delle sezioni visibili, nell'ordine scelto in Visibilità & Ordine
+const buildSectionList = (rows) => {
+  const known = rows
+    .filter(r => DEFAULT_ORDER.includes(r.section_name))
+    .sort((a, b) => (a.order_position || 0) - (b.order_position || 0))
+    .map(r => ({ name: r.section_name, visible: r.is_visible !== false }));
+
+  // Sezioni fisse senza riga nel database: restano nella loro posizione abituale
+  ALWAYS_PRESENT.forEach(name => {
+    if (known.some(s => s.name === name)) return;
+    const defaultIndex = DEFAULT_ORDER.indexOf(name);
+    let insertAt = 0;
+    known.forEach((s, i) => {
+      if (DEFAULT_ORDER.indexOf(s.name) < defaultIndex) insertAt = i + 1;
+    });
+    known.splice(insertAt, 0, { name, visible: true });
+  });
+
+  return known.filter(s => s.visible).map(s => s.name);
 };
 
 const NavLink = ({ href, children, onClick, style, onMouseEnter, onMouseLeave, className }) => {
@@ -40,14 +62,18 @@ function App() {
   const [galleryImages, setGalleryImages] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
-  const [dynamicSections, setDynamicSections] = useState([]);
-  const [sectionsLoading, setSectionsLoading] = useState(true);
+  const [sectionRows, setSectionRows] = useState([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [whatsappLink, setWhatsappLink] = useState('https://wa.me/393474160611?text=Ciao!%20Vorrei%20prenotare');
   const [showWhatsapp, setShowWhatsapp] = useState(false);
 
+  // "Chi siamo" compare nel menu solo se la sezione è attiva nella Visibilità
+  const visibleSections = buildSectionList(sectionRows);
+  const hasAbout = visibleSections.includes('about');
+
   const navLinks = [
     { href: '#appartamento', label: "L'Appartamento" },
+    ...(hasAbout ? [{ href: '#about', label: 'Chi siamo' }] : []),
     { href: '#galleria', label: 'Galleria' },
     { href: '#zona', label: 'La Zona' },
     { href: '#contatti', label: 'Contatti' },
@@ -99,22 +125,33 @@ function App() {
         setReviews(reviewsData);
         setReviewsLoading(false);
 
-        setDynamicSections(
-          sectionsData
-            .filter(s => s.is_visible && SECTION_COMPONENTS[s.section_name])
-            .sort((a, b) => (a.order_position || 0) - (b.order_position || 0))
-        );
-        setSectionsLoading(false);
+        setSectionRows(sectionsData);
 
       } catch (error) {
         console.error('Errore caricamento dati:', error);
         setReviewsLoading(false);
-        setSectionsLoading(false);
       }
     };
 
     loadAll();
   }, []);
+
+  const renderSection = (name) => {
+    switch (name) {
+      case 'hero': return <Hero heroImage={heroImage} />;
+      case 'apartment': return <Apartment />;
+      case 'house_rules': return <HouseRules />;
+      case 'about': return <About />;
+      case 'activities': return <Activities />;
+      case 'restaurants': return <Restaurants />;
+      case 'poi': return <POI />;
+      case 'faqs': return <FAQs />;
+      case 'gallery': return <Gallery galleryImages={galleryImages} />;
+      case 'reviews': return <Reviews reviews={reviews} loading={reviewsLoading} />;
+      case 'contact': return <Contact />;
+      default: return null;
+    }
+  };
 
   return (
     <div
@@ -201,18 +238,9 @@ function App() {
       </header>
 
       <main>
-        <Hero heroImage={heroImage} />
-        <Apartment />
-        <HouseRules />
-
-        {!sectionsLoading && dynamicSections.map(section => {
-          const SectionComponent = SECTION_COMPONENTS[section.section_name];
-          return SectionComponent ? <SectionComponent key={section.section_name} /> : null;
-        })}
-
-        <Gallery galleryImages={galleryImages} />
-        <Reviews reviews={reviews} loading={reviewsLoading} />
-        <Contact />
+        {visibleSections.map(name => (
+          <React.Fragment key={name}>{renderSection(name)}</React.Fragment>
+        ))}
       </main>
 
       <Footer logoImage={logoImage} />
