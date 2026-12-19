@@ -1,10 +1,14 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { X, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { X, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Download } from 'lucide-react';
+
+// Quante foto mostrare prima di "Vedi tutte" (9 = foto grande + 8, riempie la griglia senza buchi)
+const INITIAL_VISIBLE = 9;
 
 const Gallery = ({ galleryImages }) => {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const [fade, setFade] = useState(true);
   const [downloading, setDownloading] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   const touchStartX = useRef(null);
 
   // Identifica il biglietto da visita: per alt (case-insensitive) o ultima immagine
@@ -57,6 +61,7 @@ const Gallery = ({ galleryImages }) => {
     return url.replace('/upload/', `/upload/w_${width},q_auto,f_auto/`);
   };
   const thumbUrl = (url) => optimizeUrl(url, 600);
+  const mosaicUrl = (url, featured) => optimizeUrl(url, featured ? 1000 : 700);
   const fullUrl = (url) => optimizeUrl(url, 1400);
 
   // Download con fetch + blob per forzare il salvataggio
@@ -83,76 +88,81 @@ const Gallery = ({ galleryImages }) => {
     }
   };
 
-  // Masonry columns per desktop (md+) con useMemo
-  const desktopColumns = useMemo(() => {
-    const cols = [[], [], []];
-    galleryImages.forEach((img, i) => cols[i % 3].push({ img, index: i }));
-    return cols;
-  }, [galleryImages]);
-
   if (!galleryImages || galleryImages.length === 0) return null;
 
   const progress = lightboxIndex !== null ? ((lightboxIndex + 1) / galleryImages.length) * 100 : 0;
   const currentImg = lightboxIndex !== null ? galleryImages[lightboxIndex] : null;
   const currentIsBusinessCard = lightboxIndex !== null && isBusinessCard(currentImg, lightboxIndex);
 
-  // Componente card foto riutilizzabile
-  const PhotoCard = ({ img, index, isFeatured }) => {
-    const isBizCard = isBusinessCard(img, index);
+  // Foto del mosaico e biglietto da visita (mostrato a parte, sotto la gallery)
+  const entries = galleryImages.map((img, index) => ({ img, index }));
+  const photoEntries = entries.filter(({ img, index }) => !isBusinessCard(img, index));
+  const cardEntries = entries.filter(({ img, index }) => isBusinessCard(img, index));
+  const businessCard = cardEntries.length > 0 ? cardEntries[cardEntries.length - 1] : null;
+
+  const visibleEntries = showAll ? photoEntries : photoEntries.slice(0, INITIAL_VISIBLE);
+  // La foto grande ha senso solo con abbastanza foto per non lasciare buchi
+  const useFeatured = photoEntries.length >= 5;
+
+  const collapseGallery = () => {
+    setShowAll(false);
+    const section = document.getElementById('galleria');
+    if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const renderTile = ({ img, index }, position) => {
+    const isFeatured = useFeatured && position === 0;
+    const isNew = showAll && position >= INITIAL_VISIBLE;
+
     return (
       <div
+        key={index}
         onClick={() => openLightbox(index)}
-        className="relative overflow-hidden rounded-xl cursor-pointer group shadow-sm hover:shadow-2xl transition-all duration-500"
-        style={{ aspectRatio: isFeatured ? '4/3' : '4/3' }}
+        className={`relative overflow-hidden rounded-xl cursor-pointer group shadow-md hover:shadow-2xl hover:z-10 transition-shadow duration-500 ${
+          isFeatured ? 'col-span-2 row-span-2' : ''
+        }`}
+        style={isNew ? { animation: `galleryIn 0.5s ease-out ${(position - INITIAL_VISIBLE) * 60}ms both` } : undefined}
       >
         <img
-          src={thumbUrl(img.src || img)}
+          src={mosaicUrl(img.src || img, isFeatured)}
           alt={img.alt || `Foto ${index + 1}`}
           loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
 
-        {/* Overlay gradiente */}
+        {/* Sfumatura: sempre leggera su telefono (per leggere la didascalia), al passaggio su computer */}
         <div
-          className="absolute inset-0 transition-opacity duration-500 opacity-0 group-hover:opacity-100"
-          style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)' }}
+          className="absolute inset-0 transition-opacity duration-500 opacity-100 md:opacity-0 md:group-hover:opacity-100"
+          style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.15) 45%, transparent 100%)' }}
         />
 
-        {/* Titolo hover */}
+        {/* Didascalia */}
         {img.alt && (
-          <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-2 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
-            <p className="text-white text-sm font-medium">{img.alt}</p>
+          <div className="absolute bottom-0 left-0 right-0 p-2.5 md:p-4 md:translate-y-2 md:group-hover:translate-y-0 md:opacity-0 md:group-hover:opacity-100 transition-all duration-500">
+            <p
+              className={`text-white font-medium ${isFeatured ? 'text-sm md:text-lg' : 'text-xs md:text-sm'}`}
+              style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+            >
+              {img.alt}
+            </p>
           </div>
         )}
 
         {/* Icona zoom */}
-        <div className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 scale-75 group-hover:scale-100">
+        <div className="absolute top-2 right-2 md:top-3 md:right-3 w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 scale-75 group-hover:scale-100">
           <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
           </svg>
         </div>
 
-        {/* Badge featured — solo su desktop */}
+        {/* Badge foto in evidenza */}
         {isFeatured && (
           <div
-            className="absolute top-2 left-2 px-2 py-1 rounded-full text-xs font-medium text-white hidden md:block"
+            className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-medium text-white hidden md:block"
             style={{ backgroundColor: 'var(--color-primary)' }}
           >
             In evidenza
           </div>
-        )}
-
-        {/* Bottone download biglietto — sempre visibile su mobile, hover su desktop */}
-        {isBizCard && (
-          <button
-            onClick={(e) => handleDownload(e, img)}
-            className="absolute bottom-2 right-2 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white shadow-lg transition-all duration-300 active:scale-95 opacity-100 md:opacity-0 md:group-hover:opacity-100"
-            style={{ backgroundColor: 'var(--color-primary)' }}
-            title="Scarica biglietto da visita"
-          >
-            <Download size={13} />
-            Scarica
-          </button>
         )}
       </div>
     );
@@ -162,7 +172,7 @@ const Gallery = ({ galleryImages }) => {
     <>
       <section id="galleria" className="mt-0 md:mt-20 max-w-7xl mx-auto px-4">
         {/* Titolo sezione */}
-        <div className="text-center mb-12">
+        <div className="text-center mb-10">
           <p className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: 'var(--color-primary)' }}>
             Esplora
           </p>
@@ -175,81 +185,85 @@ const Gallery = ({ galleryImages }) => {
             <div className="h-px w-16" style={{ backgroundColor: 'var(--color-primary-100)' }}></div>
           </div>
           <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-            {galleryImages.length} foto · clicca per ingrandire
+            {photoEntries.length} foto · clicca per ingrandire
           </p>
         </div>
 
-        {/* ── MOBILE: griglia 2 colonne uniforme ── */}
-        <div className="grid grid-cols-2 gap-3 md:hidden">
-          {galleryImages.map((img, index) => (
-            <PhotoCard key={index} img={img} index={index} isFeatured={false} />
-          ))}
-        </div>
+        {/* Mosaico: la prima foto è grande, le altre le stanno intorno */}
+        {visibleEntries.length > 0 && (
+          <div className="grid grid-cols-2 md:grid-cols-4 grid-flow-dense gap-2.5 md:gap-4 auto-rows-[150px] sm:auto-rows-[180px] md:auto-rows-[200px] lg:auto-rows-[230px]">
+            {visibleEntries.map((entry, position) => renderTile(entry, position))}
+          </div>
+        )}
 
-        {/* ── DESKTOP: masonry 3 colonne ── */}
-        <div className="hidden md:grid md:grid-cols-3 gap-4">
-          {desktopColumns.map((col, colIndex) => (
-            <div key={colIndex} className="flex flex-col gap-4">
-              {col.map(({ img, index }) => {
-                const isFeatured = index === 0;
-                return (
-                  <div
-                    key={index}
-                    onClick={() => openLightbox(index)}
-                    className="relative overflow-hidden rounded-xl cursor-pointer group shadow-sm hover:shadow-2xl transition-all duration-500"
-                    style={{ aspectRatio: isFeatured ? '4/3' : 'auto' }}
-                  >
-                    <img
-                      src={thumbUrl(img.src || img)}
-                      alt={img.alt || `Foto ${index + 1}`}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                      style={{ minHeight: isFeatured ? '280px' : '180px' }}
-                    />
+        {/* Vedi tutte / Mostra meno */}
+        {photoEntries.length > INITIAL_VISIBLE && (
+          <div className="text-center mt-8">
+            <button
+              type="button"
+              onClick={() => (showAll ? collapseGallery() : setShowAll(true))}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium shadow-sm hover:shadow-md transition"
+              style={{
+                backgroundColor: 'var(--color-bg-card)',
+                border: '1px solid var(--color-primary-100)',
+                borderLeft: '4px solid var(--color-primary)',
+                color: 'var(--color-text-primary)'
+              }}
+            >
+              {showAll ? (
+                <>
+                  <ChevronUp size={18} style={{ color: 'var(--color-primary)' }} />
+                  Mostra meno
+                </>
+              ) : (
+                <>
+                  <ChevronDown size={18} style={{ color: 'var(--color-primary)' }} />
+                  Vedi tutte le {photoEntries.length} foto
+                </>
+              )}
+            </button>
+          </div>
+        )}
 
-                    <div
-                      className="absolute inset-0 transition-opacity duration-500 opacity-0 group-hover:opacity-100"
-                      style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.2) 50%, transparent 100%)' }}
-                    />
-
-                    {img.alt && (
-                      <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-2 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500">
-                        <p className="text-white text-sm font-medium">{img.alt}</p>
-                      </div>
-                    )}
-
-                    <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 scale-75 group-hover:scale-100">
-                      <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
-                      </svg>
-                    </div>
-
-                    {isFeatured && (
-                      <div
-                        className="absolute top-3 left-3 px-2 py-1 rounded-full text-xs font-medium text-white"
-                        style={{ backgroundColor: 'var(--color-primary)' }}
-                      >
-                        In evidenza
-                      </div>
-                    )}
-
-                    {isBusinessCard(img, index) && (
-                      <button
-                        onClick={(e) => handleDownload(e, img)}
-                        className="absolute bottom-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-white shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-105 active:scale-95"
-                        style={{ backgroundColor: 'var(--color-primary)' }}
-                        title="Scarica biglietto da visita"
-                      >
-                        <Download size={13} />
-                        Scarica
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
+        {/* Biglietto da visita: card a parte con download */}
+        {businessCard && (
+          <div
+            className="mt-10 max-w-3xl mx-auto rounded-lg shadow-sm p-4 md:p-5 flex flex-col sm:flex-row items-center gap-4 md:gap-6"
+            style={{
+              backgroundColor: 'var(--color-bg-card)',
+              border: '1px solid var(--color-primary-100)',
+              borderLeft: '4px solid var(--color-primary)'
+            }}
+          >
+            <img
+              src={thumbUrl(businessCard.img.src || businessCard.img)}
+              alt={businessCard.img.alt || 'Biglietto da visita'}
+              loading="lazy"
+              onClick={() => openLightbox(businessCard.index)}
+              className="w-full sm:w-52 h-32 object-contain rounded-lg cursor-pointer bg-white"
+              style={{ border: '1px solid var(--color-primary-100)' }}
+            />
+            <div className="flex-1 text-center sm:text-left">
+              <h4 className="text-lg font-medium mb-1" style={{ color: 'var(--color-text-primary)' }}>
+                Il nostro biglietto da visita
+              </h4>
+              <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
+                Scaricalo per avere sempre i nostri contatti a portata di mano.
+              </p>
             </div>
-          ))}
-        </div>
+            <button
+              type="button"
+              onClick={(e) => handleDownload(e, businessCard.img)}
+              disabled={downloading}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white shadow-md transition-all hover:opacity-90 active:scale-95 disabled:opacity-60 flex-shrink-0"
+              style={{ backgroundColor: 'var(--color-primary)' }}
+              title="Scarica biglietto da visita"
+            >
+              <Download size={16} className={downloading ? 'animate-bounce' : ''} />
+              {downloading ? 'Download...' : 'Scarica'}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Lightbox */}
@@ -369,6 +383,13 @@ const Gallery = ({ galleryImages }) => {
         @keyframes fadeIn {
           from { opacity: 0; }
           to { opacity: 1; }
+        }
+        @keyframes galleryIn {
+          from { opacity: 0; transform: translateY(16px) scale(0.97); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          [style*="galleryIn"] { animation: none !important; }
         }
       `}</style>
     </>
