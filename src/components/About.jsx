@@ -211,7 +211,8 @@ export const AboutContent = ({ data, withId = true }) => {
           className={`rounded-lg shadow-sm ${s.card}`}
           style={{
             backgroundColor: 'var(--color-bg-card)',
-            border: '1px solid var(--color-primary-100)'
+            border: '1px solid var(--color-primary-100)',
+            borderLeft: '4px solid var(--color-primary)'
           }}
         >
           <div className={`text-center ${s.header}`}>
