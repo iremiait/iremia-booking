@@ -100,3 +100,15 @@ html {
     transform: none;
   }
 }
+
+/* =========================================================
+   Barra colorata a sinistra (come "Cosa troverai")
+   Appartamento, Regole della casa, Recensioni.
+   ("Chi siamo" la applica direttamente in About.jsx)
+   Per toglierla basta eliminare questo blocco.
+   ========================================================= */
+#appartamento,
+.mt-16.rounded-lg.shadow-sm.max-w-4xl,
+.rounded-lg.shadow-sm.p-6[style*="--color-bg-card"] {
+  border-left: 4px solid var(--color-primary) !important;
+}
