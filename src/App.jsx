@@ -11,6 +11,7 @@ import POI from './components/POI';
 import FAQs from './components/FAQs';
 import Gallery from './components/Gallery';
 import Reviews from './components/Reviews';
+import Zone from './components/Zone';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import { supabase } from './lib/supabase';
@@ -21,11 +22,11 @@ import { themeService } from './lib/themeService';
 // Ordine di base delle sezioni (usato se manca una riga nella tabella section_visibility)
 const DEFAULT_ORDER = [
   'hero', 'apartment', 'house_rules', 'about', 'activities',
-  'restaurants', 'poi', 'faqs', 'gallery', 'reviews', 'contact',
+  'restaurants', 'poi', 'faqs', 'gallery', 'reviews', 'zone', 'contact',
 ];
 
 // Sezioni sempre mostrate finché non vengono nascoste esplicitamente dalla dashboard
-const ALWAYS_PRESENT = ['hero', 'apartment', 'house_rules', 'gallery', 'reviews', 'contact'];
+const ALWAYS_PRESENT = ['hero', 'apartment', 'house_rules', 'gallery', 'reviews', 'zone', 'contact'];
 
 // Costruisce l'elenco delle sezioni visibili, nell'ordine scelto in Visibilità & Ordine
 const buildSectionList = (rows) => {
@@ -75,7 +76,7 @@ function App() {
     { href: '#appartamento', label: "L'Appartamento" },
     ...(hasAbout ? [{ href: '#about', label: 'Chi siamo' }] : []),
     { href: '#galleria', label: 'Galleria' },
-    { href: '#zona', label: 'La Zona' },
+    ...(visibleSections.includes('zone') ? [{ href: '#zona', label: 'La Zona' }] : []),
     { href: '#contatti', label: 'Contatti' },
   ];
 
@@ -148,6 +149,7 @@ function App() {
       case 'faqs': return <FAQs />;
       case 'gallery': return <Gallery galleryImages={galleryImages} />;
       case 'reviews': return <Reviews reviews={reviews} loading={reviewsLoading} />;
+      case 'zone': return <Zone />;
       case 'contact': return <Contact />;
       default: return null;
     }
