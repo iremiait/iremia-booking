@@ -6,7 +6,7 @@ const formatTime = (time) => {
   return time.slice(0, 5); // "16:00:00" → "16:00"
 };
 
-// Pulsanti di prenotazione (Airbnb e Booking.com): usato dal sito e dall'anteprima in dashboard.
+// Pulsanti di prenotazione (Airbnb e Booking): usato dal sito e dall'anteprima in dashboard.
 // Ognuno si attiva/disattiva da solo; Booking compare solo se ha anche un link.
 export const BookingOptions = ({ data }) => {
   const showAirbnb = data?.show_airbnb_section !== false;
@@ -16,8 +16,8 @@ export const BookingOptions = ({ data }) => {
 
   const bookingLink = (data?.booking_link || '').trim();
   const showBooking = data?.show_booking_section === true && bookingLink !== '';
-  const bookingText = data?.booking_text || 'Preferisci prenotare tramite Booking.com?';
-  const bookingButtonText = data?.booking_button_text || 'Prenota su Booking.com';
+  const bookingText = data?.booking_text || 'Preferisci prenotare tramite Booking?';
+  const bookingButtonText = data?.booking_button_text || 'Prenota su Booking';
 
   if (!showAirbnb && !showBooking) return null;
 
@@ -142,7 +142,7 @@ const HouseRules = () => {
         ))}
       </div>
 
-      {/* Prenotazione: Airbnb e/o Booking.com */}
+      {/* Prenotazione: Airbnb e/o Booking */}
       <BookingOptions data={rulesData} />
     </div>
   );
