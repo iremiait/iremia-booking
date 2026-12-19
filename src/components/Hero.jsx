@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { contentService } from '../lib/contentService';
 
-const Hero = ({ heroImage }) => {
+const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
   const [heroData, setHeroData] = useState(null);
 
   useEffect(() => {
@@ -32,72 +32,121 @@ const Hero = ({ heroImage }) => {
   };
 
   const data = heroData || defaultHeroData;
+  const isExternalBooking = /^https?:/i.test(bookingLink);
+  const hasCards = data.info_cards && data.info_cards.length > 0;
 
   return (
-    // Stessa larghezza e stessi margini laterali dell'header: dal logo al pulsante Prenota.
-    // Ai lati si vede lo sfondo verdino della pagina.
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 md:pt-6">
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden rounded-2xl shadow-xl pt-20 pb-10 md:pt-0 md:pb-0 md:h-screen">
-      {/* Background Image */}
-      {heroImage && (
+    <section className="relative">
+      {/* Foto: a tutta larghezza ma più bassa, così si intravede la sezione successiva */}
+      <div className="relative overflow-hidden rounded-b-[2rem] shadow-xl h-[68vh] min-h-[480px] md:h-[78vh]">
+        {/* Sfondo con zoom lento */}
         <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${heroImage}')`, backgroundPosition: 'center' }}
-        >
-          <div className="absolute inset-0 bg-black/40"></div>
-        </div>
-      )}
+          className="hero-zoom absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundColor: 'var(--color-primary-dark)',
+            backgroundImage: heroImage ? `url('${heroImage}')` : undefined,
+          }}
+        ></div>
 
-      {/* Content */}
-      <div className="relative z-10 max-w-4xl px-6 text-center text-white">
-        {/* Main Title */}
-        <h1 className="text-5xl md:text-6xl font-bold mb-2 leading-tight">
-          {data.main_title}
-        </h1>
+        {/* Ombreggiatura a gradiente: scura dove c'è il testo, foto viva al centro */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(to bottom, rgba(0,0,0,0.50) 0%, rgba(0,0,0,0.12) 38%, rgba(0,0,0,0.18) 62%, rgba(0,0,0,0.60) 100%)',
+          }}
+        ></div>
 
-        {/* Subtitle */}
-        <p className="text-xl md:text-2xl mb-6" style={{ color: 'var(--color-accent-light)' }}>
-          {data.subtitle}
-        </p>
-
-        {/* Etymology Section */}
-        <div className="mb-12 backdrop-blur-sm rounded-lg p-6 inline-block" style={{ backgroundColor: 'rgba(255,255,255,0.12)' }}>
-          <p className="text-sm mb-1" style={{ color: 'var(--color-accent-light)' }}>Dal greco antico</p>
-          <p className="text-3xl font-serif italic mb-1" style={{ color: 'var(--color-accent-light)' }}>
-            {data.etymology_word} — {data.etymology_greek}
+        {/* Contenuto */}
+        <div className="relative z-10 h-full flex flex-col items-center justify-center text-center text-white px-6 pb-16 md:pb-20">
+          {/* Etimologia: riga sottile sopra il titolo */}
+          <p
+            className="hero-fade inline-block backdrop-blur-sm rounded-full px-4 py-1.5 mb-5 text-xs md:text-sm tracking-wide"
+            style={{ backgroundColor: 'rgba(255,255,255,0.14)', color: 'var(--color-accent-light)' }}
+          >
+            Dal greco antico · <span className="italic font-serif">{data.etymology_word} — {data.etymology_greek}</span> · {data.etymology_translation}
           </p>
-          <p style={{ color: 'var(--color-accent-light)' }}>{data.etymology_translation}</p>
-        </div>
 
-        {/* Welcome Paragraphs */}
-        <div className="mb-12 space-y-4">
-          <p className="text-lg text-gray-100 max-w-2xl mx-auto leading-relaxed">
-            {data.welcome_paragraph_1}
-          </p>
-          <p className="text-lg text-gray-100 max-w-2xl mx-auto leading-relaxed">
-            {data.welcome_paragraph_2}
-          </p>
-        </div>
+          <h1
+            className="hero-fade text-4xl sm:text-5xl md:text-7xl font-light tracking-tight leading-tight mb-3"
+            style={{ animationDelay: '0.15s', textShadow: '0 2px 18px rgba(0,0,0,0.35)' }}
+          >
+            {data.main_title}
+          </h1>
 
-        {/* Info Cards — sempre 3 colonne */}
-        {data.info_cards && data.info_cards.length > 0 && (
-          <div className="grid grid-cols-3 gap-3 max-w-2xl mx-auto">
+          <p
+            className="hero-fade text-xl md:text-3xl mb-8"
+            style={{ animationDelay: '0.3s', color: 'var(--color-accent-light)', textShadow: '0 2px 12px rgba(0,0,0,0.35)' }}
+          >
+            {data.subtitle}
+          </p>
+
+          {/* Pulsanti */}
+          <div className="hero-fade flex flex-col sm:flex-row gap-3" style={{ animationDelay: '0.45s' }}>
+            <a
+              href={bookingLink}
+              {...(isExternalBooking ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="inline-block text-white px-8 py-3 rounded-lg font-medium shadow-lg transition-all hover:opacity-90"
+              style={{ backgroundColor: 'var(--color-primary)' }}
+              onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)')}
+              onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'var(--color-primary)')}
+            >
+              Prenota
+            </a>
+            <a
+              href="#appartamento"
+              className="inline-block text-white px-8 py-3 rounded-lg font-medium backdrop-blur-sm transition-all hover:bg-white/25"
+              style={{ backgroundColor: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.6)' }}
+            >
+              Scopri la casa
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Card con i dati: a cavallo tra la foto e lo sfondo */}
+      {hasCards && (
+        <div className="relative z-20 max-w-3xl mx-auto px-4 sm:px-6 -mt-12 md:-mt-14">
+          <div className="grid grid-cols-3 gap-3 md:gap-4">
             {data.info_cards.map((card, index) => (
               <div
                 key={index}
-                className="rounded-lg p-4 text-white hover:scale-105 transition-all"
-                style={{ backgroundColor: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(4px)' }}
+                className="rounded-lg shadow-sm p-3 md:p-5 text-center hover:shadow-md transition"
+                style={{
+                  backgroundColor: 'var(--color-bg-card)',
+                  border: '1px solid var(--color-primary-100)',
+                  borderLeft: '4px solid var(--color-primary)',
+                }}
               >
-                <div className="text-3xl mb-2">{card.icon}</div>
-                <div className="text-xs mb-1" style={{ color: 'var(--color-accent-light)' }}>{card.label}</div>
-                <div className="text-lg font-bold leading-tight">{card.value}</div>
+                <div className="text-2xl md:text-3xl mb-1">{card.icon}</div>
+                <div className="text-lg md:text-2xl font-semibold leading-tight" style={{ color: 'var(--color-text-primary)' }}>
+                  {card.value}
+                </div>
+                <div className="text-xs md:text-sm mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
+                  {card.label}
+                </div>
               </div>
             ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
+
+      {/* Testo di benvenuto: sotto la foto, così la foto resta protagonista */}
+      {(data.welcome_paragraph_1 || data.welcome_paragraph_2) && (
+        <div className="max-w-3xl mx-auto px-6 text-center mt-10 space-y-4">
+          {data.welcome_paragraph_1 && (
+            <p className="text-lg leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              {data.welcome_paragraph_1}
+            </p>
+          )}
+          {data.welcome_paragraph_2 && (
+            <p className="text-lg leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              {data.welcome_paragraph_2}
+            </p>
+          )}
+        </div>
+      )}
     </section>
-    </div>
   );
 };
 
