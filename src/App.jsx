@@ -243,7 +243,7 @@ function App() {
         ))}
       </main>
 
-      <Footer logoImage={logoImage} />
+      <Footer logoImage={logoImage} navLinks={navLinks} />
 
       <a
         href={whatsappLink}
