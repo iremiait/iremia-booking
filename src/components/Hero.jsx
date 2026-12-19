@@ -27,7 +27,7 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
     info_cards: [
       { icon: '🏠', value: '55 m²', label: 'Appartamento' },
       { icon: '🌲', value: '850 m', label: 'Altitudine' },
-      { icon: '👥', value: '2-4', label: 'Ospiti' },
+      { icon: '👥', value: 'Max 3', label: 'Ospiti' },
     ]
   };
 
