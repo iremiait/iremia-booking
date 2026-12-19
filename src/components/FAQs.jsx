@@ -6,6 +6,8 @@ const FAQs = () => {
   const [faqs, setFaqs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openIndex, setOpenIndex] = useState(null);
+  // Categorie aperte: all'inizio sono tutte chiuse
+  const [openCategories, setOpenCategories] = useState({});
 
   const categories = [
     { value: 'checkin', label: 'Check-in/Check-out', icon: '🔑' },
@@ -31,6 +33,10 @@ const FAQs = () => {
   };
 
   const toggleFAQ = (index) => setOpenIndex(openIndex === index ? null : index);
+
+  const toggleCategory = (value) => {
+    setOpenCategories(prev => ({ ...prev, [value]: !prev[value] }));
+  };
 
   const faqsByCategory = categories
     .map(cat => ({ ...cat, faqs: faqs.filter(f => f.category === cat.value) }))
@@ -58,48 +64,87 @@ const FAQs = () => {
           </p>
         </div>
 
-        <div className="space-y-8">
-          {faqsByCategory.map((category, catIndex) => (
-            <div key={category.value}>
-              <div className="flex items-center gap-3 mb-4">
-                <span className="text-3xl">{category.icon}</span>
-                <h3 className="text-2xl font-medium" style={{ color: 'var(--color-text-primary)' }}>
-                  {category.label}
-                </h3>
-              </div>
+        <div className="space-y-3">
+          {faqsByCategory.map((category, catIndex) => {
+            const isCategoryOpen = Boolean(openCategories[category.value]);
+            const count = category.faqs.length;
 
-              <div className="space-y-3">
-                {category.faqs.map((faq, faqIndex) => {
-                  const globalIndex = `${catIndex}-${faqIndex}`;
-                  const isOpen = openIndex === globalIndex;
-                  return (
-                    <div key={faq.id} className="rounded-lg shadow-sm overflow-hidden hover:shadow-md transition" style={{ border: '1px solid var(--color-primary-100)', backgroundColor: 'var(--color-bg-card)' }}>
-                      <button
-                        onClick={() => toggleFAQ(globalIndex)}
-                        className="w-full px-6 py-4 flex items-center justify-between text-left transition"
-                        style={{ backgroundColor: isOpen ? 'var(--color-primary-50)' : 'transparent' }}
-                      >
-                        <span className="font-medium pr-4" style={{ color: 'var(--color-text-primary)' }}>
-                          {faq.question}
-                        </span>
-                        {isOpen
-                          ? <ChevronUp size={20} style={{ color: 'var(--color-primary)' }} className="flex-shrink-0" />
-                          : <ChevronDown size={20} style={{ color: 'var(--color-text-muted)' }} className="flex-shrink-0" />
-                        }
-                      </button>
-                      {isOpen && (
-                        <div className="px-6 py-4" style={{ backgroundColor: 'var(--color-primary-50)', borderTop: '1px solid var(--color-primary-100)' }}>
-                          <p className="leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--color-text-secondary)' }}>
-                            {faq.answer}
-                          </p>
+            return (
+              <div
+                key={category.value}
+                className="rounded-lg shadow-sm overflow-hidden hover:shadow-md transition"
+                style={{
+                  backgroundColor: 'var(--color-bg-card)',
+                  border: '1px solid var(--color-primary-100)',
+                  borderLeft: '4px solid var(--color-primary)'
+                }}
+              >
+                {/* Intestazione della categoria: clic per aprire/chiudere */}
+                <button
+                  type="button"
+                  onClick={() => toggleCategory(category.value)}
+                  aria-expanded={isCategoryOpen}
+                  className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left transition"
+                  style={{ backgroundColor: isCategoryOpen ? 'var(--color-primary-50)' : 'transparent' }}
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="text-3xl">{category.icon}</span>
+                    <span>
+                      <span className="block text-xl font-medium" style={{ color: 'var(--color-text-primary)' }}>
+                        {category.label}
+                      </span>
+                      <span className="block text-sm" style={{ color: 'var(--color-text-muted)' }}>
+                        {count} {count === 1 ? 'domanda' : 'domande'}
+                      </span>
+                    </span>
+                  </span>
+                  {isCategoryOpen
+                    ? <ChevronUp size={24} style={{ color: 'var(--color-primary)' }} className="flex-shrink-0" />
+                    : <ChevronDown size={24} style={{ color: 'var(--color-text-muted)' }} className="flex-shrink-0" />
+                  }
+                </button>
+
+                {/* Domande della categoria */}
+                {isCategoryOpen && (
+                  <div style={{ borderTop: '1px solid var(--color-primary-100)' }}>
+                    {category.faqs.map((faq, faqIndex) => {
+                      const globalIndex = `${catIndex}-${faqIndex}`;
+                      const isOpen = openIndex === globalIndex;
+                      return (
+                        <div
+                          key={faq.id}
+                          style={faqIndex > 0 ? { borderTop: '1px solid var(--color-primary-100)' } : undefined}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => toggleFAQ(globalIndex)}
+                            aria-expanded={isOpen}
+                            className="w-full px-6 py-4 flex items-center justify-between text-left transition"
+                            style={{ backgroundColor: isOpen ? 'var(--color-primary-50)' : 'transparent' }}
+                          >
+                            <span className="font-medium pr-4" style={{ color: 'var(--color-text-primary)' }}>
+                              {faq.question}
+                            </span>
+                            {isOpen
+                              ? <ChevronUp size={20} style={{ color: 'var(--color-primary)' }} className="flex-shrink-0" />
+                              : <ChevronDown size={20} style={{ color: 'var(--color-text-muted)' }} className="flex-shrink-0" />
+                            }
+                          </button>
+                          {isOpen && (
+                            <div className="px-6 py-4" style={{ backgroundColor: 'var(--color-primary-50)', borderTop: '1px solid var(--color-primary-100)' }}>
+                              <p className="leading-relaxed whitespace-pre-wrap" style={{ color: 'var(--color-text-secondary)' }}>
+                                {faq.answer}
+                              </p>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="mt-12 text-center rounded-lg shadow-sm p-8" style={{ backgroundColor: 'var(--color-bg-card)', border: '1px solid var(--color-primary-100)' }}>
