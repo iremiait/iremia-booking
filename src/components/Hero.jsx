@@ -34,7 +34,10 @@ const Hero = ({ heroImage }) => {
   const data = heroData || defaultHeroData;
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 pb-10 md:pt-0 md:pb-0 md:h-screen">
+    // Stessa larghezza e stessi margini laterali dell'header: dal logo al pulsante Prenota.
+    // Ai lati si vede lo sfondo verdino della pagina.
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 md:pt-6">
+    <section className="relative min-h-screen flex items-center justify-center overflow-hidden rounded-2xl shadow-xl pt-20 pb-10 md:pt-0 md:pb-0 md:h-screen">
       {/* Background Image */}
       {heroImage && (
         <div
@@ -94,6 +97,7 @@ const Hero = ({ heroImage }) => {
         )}
       </div>
     </section>
+    </div>
   );
 };
 
