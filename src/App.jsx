@@ -18,6 +18,7 @@ import { supabase } from './lib/supabase';
 import { reviewService } from './lib/reviewService';
 import { contentService } from './lib/contentService';
 import { themeService } from './lib/themeService';
+import { buildMenuLinks } from './lib/menuConfig';
 
 // Ordine di base delle sezioni (usato se manca una riga nella tabella section_visibility)
 const DEFAULT_ORDER = [
@@ -64,21 +65,15 @@ function App() {
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [sectionRows, setSectionRows] = useState([]);
+  const [menuRows, setMenuRows] = useState([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [whatsappLink, setWhatsappLink] = useState('https://wa.me/393474160611?text=Ciao!%20Vorrei%20prenotare');
   const [showWhatsapp, setShowWhatsapp] = useState(false);
 
-  // "Chi siamo" compare nel menu solo se la sezione è attiva nella Visibilità
+  // Menu: ordine, nomi e voci attive si gestiscono in dashboard (scheda "Menu").
+  // Una voce compare solo se la sua sezione è visibile in Visibilità.
   const visibleSections = buildSectionList(sectionRows);
-  const hasAbout = visibleSections.includes('about');
-
-  const navLinks = [
-    { href: '#appartamento', label: "L'Appartamento" },
-    ...(hasAbout ? [{ href: '#about', label: 'Chi siamo' }] : []),
-    { href: '#galleria', label: 'Galleria' },
-    ...(visibleSections.includes('zone') ? [{ href: '#zona', label: 'La Zona' }] : []),
-    { href: '#contatti', label: 'Contatti' },
-  ];
+  const navLinks = buildMenuLinks(menuRows, visibleSections);
 
   useEffect(() => {
     const handleScroll = () => setShowWhatsapp(window.scrollY > 300);
@@ -95,12 +90,14 @@ function App() {
           imagesData,
           reviewsData,
           sectionsData,
+          menuData,
         ] = await Promise.all([
           themeService.getTheme().catch(() => null),
           contentService.getContactInfo().catch(() => null),
           supabase.from('site_images').select('*').maybeSingle().then(r => r.data).catch(() => null),
           reviewService.getActiveReviews().catch(() => []),
           contentService.getSectionVisibility().catch(() => []),
+          supabase.from('menu_items').select('*').then(r => r.data || []).catch(() => []),
         ]);
 
         if (themeData) themeService.applyTheme(themeData);
@@ -127,6 +124,7 @@ function App() {
         setReviewsLoading(false);
 
         setSectionRows(sectionsData);
+        setMenuRows(menuData);
 
       } catch (error) {
         console.error('Errore caricamento dati:', error);
