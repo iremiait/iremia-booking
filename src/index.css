@@ -145,3 +145,19 @@ html {
     animation: none;
   }
 }
+
+/* =========================================================
+   "Chi siamo": posizione di arrivo quando si clicca la voce del menu.
+   Compensa il margine globale di scroll-padding-top (80px / 100px),
+   così la sezione parte subito sotto il menu senza mostrare quella sopra.
+   Se serve più spazio sopra la card, aumenta i valori (es. -26px -> -10px).
+   ========================================================= */
+#about {
+  scroll-margin-top: -26px;
+}
+
+@media (min-width: 768px) {
+  #about {
+    scroll-margin-top: -8px;
+  }
+}
