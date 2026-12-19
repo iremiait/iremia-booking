@@ -8,6 +8,7 @@ import RestaurantManager from './RestaurantManager';
 import POIManager from './POIManager';
 import FAQManager from './FAQManager';
 import ContentVisibilityManager from './ContentVisibilityManager';
+import MenuManager from './MenuManager';
 import HouseRulesManager from './HouseRulesManager';
 import ContactInfoManager from './ContactInfoManager';
 import HeroSectionManager from './HeroSectionManager';
@@ -32,6 +33,7 @@ const PopupDashboard = ({ onLogout }) => {
     { id: 'faq', label: 'FAQ', icon: '❓', component: FAQManager },
     { id: 'popup', label: 'Popup', icon: '💬', component: PopupManager },
     { id: 'visibility', label: 'Visibilità', icon: '👁️', component: ContentVisibilityManager },
+    { id: 'menu', label: 'Menu', icon: '🧭', component: MenuManager },
     { id: 'theme', label: 'Tema', icon: '🎨', component: ThemeManager },
   ];
 
