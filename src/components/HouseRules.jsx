@@ -36,9 +36,10 @@ export const BookingOptions = ({ data }) => {
               className="inline-flex items-center gap-2 text-white px-6 py-3 rounded-lg font-medium transition-all shadow-md hover:shadow-lg hover:scale-105"
               style={{ backgroundColor: '#FF5A5F' }}
             >
-              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm0 22C6.5 22 2 17.5 2 12S6.5 2 12 2s10 4.5 10 10-4.5 10-10 10z"/>
-                <path d="M12 6c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6-2.7-6-6-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z"/>
+              {/* Simbolo Airbnb, disegnato a tratto: prende il colore bianco del pulsante */}
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3C9.7 3 8.5 4.7 7.4 7.3L4.9 13.1C3.9 15.6 3.6 18.3 5.2 19.7C7.1 21.3 9.9 20 12 16.3C13.4 13.9 14.2 12 13.7 10.8C13.2 9.8 10.8 9.8 10.3 10.8C9.8 12 10.6 13.9 12 16.3"/>
+                <path d="M12 3C14.3 3 15.5 4.7 16.6 7.3L19.1 13.1C20.1 15.6 20.4 18.3 18.8 19.7C16.9 21.3 14.1 20 12 16.3"/>
               </svg>
               {airbnbButtonText}
             </a>
