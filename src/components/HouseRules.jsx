@@ -6,6 +6,68 @@ const formatTime = (time) => {
   return time.slice(0, 5); // "16:00:00" → "16:00"
 };
 
+// Pulsanti di prenotazione (Airbnb e Booking.com): usato dal sito e dall'anteprima in dashboard.
+// Ognuno si attiva/disattiva da solo; Booking compare solo se ha anche un link.
+export const BookingOptions = ({ data }) => {
+  const showAirbnb = data?.show_airbnb_section !== false;
+  const airbnbText = data?.airbnb_text || 'Preferisci prenotare tramite Airbnb?';
+  const airbnbLink = data?.airbnb_link || 'https://airbnb.it/h/iremia';
+  const airbnbButtonText = data?.airbnb_button_text || 'Prenota su Airbnb';
+
+  const bookingLink = (data?.booking_link || '').trim();
+  const showBooking = data?.show_booking_section === true && bookingLink !== '';
+  const bookingText = data?.booking_text || 'Preferisci prenotare tramite Booking.com?';
+  const bookingButtonText = data?.booking_button_text || 'Prenota su Booking.com';
+
+  if (!showAirbnb && !showBooking) return null;
+
+  const both = showAirbnb && showBooking;
+
+  return (
+    <div className="mt-8 pt-8" style={{ borderTop: '1px solid var(--color-primary-100)' }}>
+      <div className={`grid gap-8 text-center ${both ? 'md:grid-cols-2' : ''}`}>
+        {showAirbnb && (
+          <div>
+            <p className="mb-4" style={{ color: 'var(--color-text-secondary)' }}>{airbnbText}</p>
+            <a
+              href={airbnbLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-white px-6 py-3 rounded-lg font-medium transition-all shadow-md hover:shadow-lg hover:scale-105"
+              style={{ backgroundColor: '#FF5A5F' }}
+            >
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm0 22C6.5 22 2 17.5 2 12S6.5 2 12 2s10 4.5 10 10-4.5 10-10 10z"/>
+                <path d="M12 6c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6-2.7-6-6-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z"/>
+              </svg>
+              {airbnbButtonText}
+            </a>
+          </div>
+        )}
+
+        {showBooking && (
+          <div>
+            <p className="mb-4" style={{ color: 'var(--color-text-secondary)' }}>{bookingText}</p>
+            <a
+              href={bookingLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-white px-6 py-3 rounded-lg font-medium transition-all shadow-md hover:shadow-lg hover:scale-105"
+              style={{ backgroundColor: '#003580' }}
+            >
+              <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                <rect width="24" height="24" rx="5" />
+                <text x="12" y="17.5" textAnchor="middle" fontSize="15" fontWeight="700" fontFamily="Arial, sans-serif" fill="#003580">B</text>
+              </svg>
+              {bookingButtonText}
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const HouseRules = () => {
   const [rulesData, setRulesData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -36,10 +98,6 @@ const HouseRules = () => {
     { icon: '🤫', title: 'Silenzio notturno', description: 'Rispetto della quiete dopo le 23:00' },
     { icon: '♻️', title: 'Gestione rifiuti', description: 'Da gestire personalmente secondo le indicazioni fornite' }
   ];
-  const showAirbnb = rulesData?.show_airbnb_section !== false;
-  const airbnbText = rulesData?.airbnb_text || 'Preferisci prenotare tramite Airbnb?';
-  const airbnbLink = rulesData?.airbnb_link || 'https://airbnb.it/h/iremia';
-  const airbnbButtonText = rulesData?.airbnb_button_text || 'Prenota su Airbnb';
 
   if (loading) {
     return (
@@ -83,25 +141,8 @@ const HouseRules = () => {
         ))}
       </div>
 
-      {/* Pulsante Airbnb */}
-      {showAirbnb && (
-        <div className="mt-8 pt-8 text-center" style={{ borderTop: '1px solid var(--color-primary-100)' }}>
-          <p className="mb-4" style={{ color: 'var(--color-text-secondary)' }}>{airbnbText}</p>
-          <a
-            href={airbnbLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-white px-6 py-3 rounded-lg font-medium transition-all shadow-md hover:shadow-lg hover:scale-105"
-            style={{ backgroundColor: '#FF5A5F' }}
-          >
-            <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0zm0 22C6.5 22 2 17.5 2 12S6.5 2 12 2s10 4.5 10 10-4.5 10-10 10z"/>
-              <path d="M12 6c-3.3 0-6 2.7-6 6s2.7 6 6 6 6-2.7 6-6-2.7-6-6-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z"/>
-            </svg>
-            {airbnbButtonText}
-          </a>
-        </div>
-      )}
+      {/* Prenotazione: Airbnb e/o Booking.com */}
+      <BookingOptions data={rulesData} />
     </div>
   );
 };
