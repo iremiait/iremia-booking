@@ -137,7 +137,7 @@ function App() {
 
   const renderSection = (name) => {
     switch (name) {
-      case 'hero': return <Hero heroImage={heroImage} />;
+      case 'hero': return <Hero heroImage={heroImage} bookingLink={whatsappLink} />;
       case 'apartment': return <Apartment />;
       case 'house_rules': return <HouseRules />;
       case 'about': return <About />;
