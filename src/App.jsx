@@ -59,7 +59,7 @@ const ExtLink = ({ href, children, onClick, style, onMouseEnter, onMouseLeave, c
 };
 
 function App() {
-  const [heroImage, setHeroImage] = useState('/images/lama.jpg');
+  const [heroImage, setHeroImage] = useState('');
   const [logoImage, setLogoImage] = useState('/logo.png');
   const [galleryImages, setGalleryImages] = useState([]);
   const [reviews, setReviews] = useState([]);
