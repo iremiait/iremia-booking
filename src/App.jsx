@@ -170,12 +170,12 @@ function App() {
               <img src={logoImage} alt="Iremia" className="h-10 md:h-20" />
             </NavLink>
 
-            <nav className="hidden lg:flex gap-6 items-center">
+            <nav className="hidden md:flex gap-6 items-center">
               {navLinks.map(link => (
                 <NavLink
                   key={link.href}
                   href={link.href}
-                  className="font-medium whitespace-nowrap transition-colors text-gray-700"
+                  className="font-medium transition-colors text-gray-700"
                   onMouseEnter={e => e.currentTarget.style.color = 'var(--color-primary)'}
                   onMouseLeave={e => e.currentTarget.style.color = '#374151'}
                 >
@@ -194,7 +194,7 @@ function App() {
             </nav>
 
             <button
-              className="lg:hidden text-gray-700 focus:outline-none"
+              className="md:hidden text-gray-700 focus:outline-none"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               style={{ color: mobileMenuOpen ? 'var(--color-primary)' : undefined }}
             >
@@ -206,7 +206,7 @@ function App() {
           </div>
 
           {mobileMenuOpen && (
-            <div className="lg:hidden mt-4 pb-4 max-h-[calc(100vh-5rem)] overflow-y-auto">
+            <div className="md:hidden mt-4 pb-4">
               <nav className="flex flex-col space-y-3">
                 {navLinks.map(link => (
                   <NavLink
