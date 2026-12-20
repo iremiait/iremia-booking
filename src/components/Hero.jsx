@@ -1,270 +1,153 @@
 import React, { useState, useEffect } from 'react';
-import Popup from './components/Popup';
-import CookieBanner from './components/CookieBanner';
-import Hero from './components/Hero';
-import Apartment from './components/Apartment';
-import HouseRules from './components/HouseRules';
-import About from './components/About';
-import Activities from './components/Activities';
-import Restaurants from './components/Restaurants';
-import POI from './components/POI';
-import FAQs from './components/FAQs';
-import Gallery from './components/Gallery';
-import Reviews from './components/Reviews';
-import Zone from './components/Zone';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
-import { supabase } from './lib/supabase';
-import { reviewService } from './lib/reviewService';
-import { contentService } from './lib/contentService';
-import { themeService } from './lib/themeService';
-import { buildMenuLinks } from './lib/menuConfig';
+import { contentService } from '../lib/contentService';
 
-// Ordine di base delle sezioni (usato se manca una riga nella tabella section_visibility)
-const DEFAULT_ORDER = [
-  'hero', 'apartment', 'house_rules', 'about', 'activities',
-  'restaurants', 'poi', 'faqs', 'gallery', 'reviews', 'zone', 'contact',
-];
-
-// Sezioni sempre mostrate finché non vengono nascoste esplicitamente dalla dashboard
-const ALWAYS_PRESENT = ['hero', 'apartment', 'house_rules', 'gallery', 'reviews', 'zone', 'contact'];
-
-// Costruisce l'elenco delle sezioni visibili, nell'ordine scelto in Visibilità & Ordine
-const buildSectionList = (rows) => {
-  const known = rows
-    .filter(r => DEFAULT_ORDER.includes(r.section_name))
-    .sort((a, b) => (a.order_position || 0) - (b.order_position || 0))
-    .map(r => ({ name: r.section_name, visible: r.is_visible !== false }));
-
-  // Sezioni fisse senza riga nel database: restano nella loro posizione abituale
-  ALWAYS_PRESENT.forEach(name => {
-    if (known.some(s => s.name === name)) return;
-    const defaultIndex = DEFAULT_ORDER.indexOf(name);
-    let insertAt = 0;
-    known.forEach((s, i) => {
-      if (DEFAULT_ORDER.indexOf(s.name) < defaultIndex) insertAt = i + 1;
-    });
-    known.splice(insertAt, 0, { name, visible: true });
-  });
-
-  return known.filter(s => s.visible).map(s => s.name);
-};
-
-const NavLink = ({ href, children, onClick, style, onMouseEnter, onMouseLeave, className }) => {
-  return React.createElement('a', { href, onClick, style, onMouseEnter, onMouseLeave, className }, children);
-};
-
-const ExtLink = ({ href, children, onClick, style, onMouseEnter, onMouseLeave, className }) => {
-  return React.createElement('a', { href, target: '_blank', rel: 'noopener noreferrer', onClick, style, onMouseEnter, onMouseLeave, className }, children);
-};
-
-function App() {
-  const [heroImage, setHeroImage] = useState('');
-  const [logoImage, setLogoImage] = useState('/logo.png');
-  const [galleryImages, setGalleryImages] = useState([]);
-  const [reviews, setReviews] = useState([]);
-  const [reviewsLoading, setReviewsLoading] = useState(true);
-  const [sectionRows, setSectionRows] = useState([]);
-  const [menuRows, setMenuRows] = useState([]);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [whatsappLink, setWhatsappLink] = useState('https://wa.me/393474160611?text=Ciao!%20Vorrei%20prenotare');
-  const [showWhatsapp, setShowWhatsapp] = useState(false);
-
-  // Menu: ordine, nomi e voci attive si gestiscono in dashboard (scheda "Menu").
-  // Una voce compare solo se la sua sezione è visibile in Visibilità.
-  const visibleSections = buildSectionList(sectionRows);
-  const navLinks = buildMenuLinks(menuRows, visibleSections);
+const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
+  const [heroData, setHeroData] = useState(null);
 
   useEffect(() => {
-    const handleScroll = () => setShowWhatsapp(window.scrollY > 300);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const loadAll = async () => {
+    const fetchHeroData = async () => {
       try {
-        const [
-          themeData,
-          contactData,
-          imagesData,
-          reviewsData,
-          sectionsData,
-          menuData,
-        ] = await Promise.all([
-          themeService.getTheme().catch(() => null),
-          contentService.getContactInfo().catch(() => null),
-          supabase.from('site_images').select('*').maybeSingle().then(r => r.data).catch(() => null),
-          reviewService.getActiveReviews().catch(() => []),
-          contentService.getSectionVisibility().catch(() => []),
-          supabase.from('menu_items').select('*').then(r => r.data || []).catch(() => []),
-        ]);
-
-        if (themeData) themeService.applyTheme(themeData);
-
-        if (contactData?.whatsapp_link) {
-          setWhatsappLink(contactData.whatsapp_link + '?text=Ciao!%20Vorrei%20prenotare');
-        }
-
-        if (imagesData) {
-          if (imagesData.hero_url) setHeroImage(imagesData.hero_url);
-          if (imagesData.logo_url) setLogoImage(imagesData.logo_url);
-          if (imagesData.gallery_urls?.length > 0) {
-            setGalleryImages(
-              imagesData.gallery_urls.map((item, index) =>
-                typeof item === 'string'
-                  ? { src: item, alt: `Foto ${index + 1}` }
-                  : { src: item.url, alt: item.alt || `Foto ${index + 1}` }
-              )
-            );
-          }
-        }
-
-        setReviews(reviewsData);
-        setReviewsLoading(false);
-
-        setSectionRows(sectionsData);
-        setMenuRows(menuData);
-
+        const data = await contentService.getHeroSection();
+        setHeroData(data);
       } catch (error) {
-        console.error('Errore caricamento dati:', error);
-        setReviewsLoading(false);
+        console.error('Errore caricamento hero data:', error);
       }
     };
-
-    loadAll();
+    fetchHeroData();
   }, []);
 
-  const renderSection = (name) => {
-    switch (name) {
-      case 'hero': return <Hero heroImage={heroImage} bookingLink={whatsappLink} />;
-      case 'apartment': return <Apartment />;
-      case 'house_rules': return <HouseRules />;
-      case 'about': return <About />;
-      case 'activities': return <Activities />;
-      case 'restaurants': return <Restaurants />;
-      case 'poi': return <POI />;
-      case 'faqs': return <FAQs />;
-      case 'gallery': return <Gallery galleryImages={galleryImages} />;
-      case 'reviews': return <Reviews reviews={reviews} loading={reviewsLoading} />;
-      case 'zone': return <Zone />;
-      case 'contact': return <Contact />;
-      default: return null;
-    }
+  const defaultHeroData = {
+    main_title: 'Il tuo rifugio di pace',
+    subtitle: 'a Lama Mocogno',
+    etymology_word: 'Iremía',
+    etymology_greek: 'ηρεμία',
+    etymology_translation: 'calma · serenità · tranquillità',
+    welcome_paragraph_1: 'Immersa tra i boschi dell\'Appennino modenese, a 850 metri di altitudine, Iremia è la tua casetta di montagna dove ritrovare tranquillità e connessione con la natura.',
+    welcome_paragraph_2: 'Perfetta per coppie o piccole famiglie, offre tutto ciò che serve per un soggiorno autentico: spazi accoglienti, una vista meravigliosa e la pace che solo la montagna sa regalare.',
+    info_cards: [
+      { icon: '🏠', value: '55 m²', label: 'Appartamento' },
+      { icon: '🌲', value: '850 m', label: 'Altitudine' },
+      { icon: '👥', value: 'Max 3', label: 'Ospiti' },
+    ]
   };
 
+  const data = heroData || defaultHeroData;
+  const isExternalBooking = /^https?:/i.test(bookingLink);
+  const hasCards = data.info_cards && data.info_cards.length > 0;
+
   return (
-    <div
-      id="top"
-      className="min-h-screen"
-      style={{ background: 'linear-gradient(to bottom, var(--color-primary-100), var(--color-primary-50), var(--color-primary-100))' }}
-    >
-      <Popup />
-      <CookieBanner />
+    <section className="relative">
+      {/* Foto: a tutta larghezza ma più bassa, così si intravede la sezione successiva */}
+      <div className="relative overflow-hidden rounded-b-[2rem] shadow-xl h-[68vh] min-h-[480px] md:h-[78vh]">
+        {/* Sfondo con zoom lento */}
+        <div
+          className="hero-zoom absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundColor: 'var(--color-primary-dark)',
+            backgroundImage: heroImage ? `url('${heroImage}')` : undefined,
+          }}
+        ></div>
 
-      <header className="shadow-sm sticky top-0 z-50" style={{ backgroundColor: 'var(--color-bg-header)' }}>
-        <div className="max-w-7xl mx-auto px-4 py-2 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            <NavLink href="#top" className="cursor-pointer">
-              {/* FIX: logo più compatto, testo più visibile su entrambi mobile e desktop */}
-              <img src={logoImage} alt="Iremia" className="h-10 md:h-20" />
-            </NavLink>
+        {/* Ombreggiatura a gradiente: scura dove c'è il testo, foto viva al centro */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 75% 60% at 50% 48%, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0) 100%), linear-gradient(to bottom, rgba(0,0,0,0.50) 0%, rgba(0,0,0,0.12) 38%, rgba(0,0,0,0.18) 62%, rgba(0,0,0,0.60) 100%)',
+          }}
+        ></div>
 
-            <nav className="hidden md:flex gap-6 items-center">
-              {navLinks.map(link => (
-                <NavLink
-                  key={link.href}
-                  href={link.href}
-                  className="font-medium transition-colors text-gray-700"
-                  onMouseEnter={e => e.currentTarget.style.color = 'var(--color-primary)'}
-                  onMouseLeave={e => e.currentTarget.style.color = '#374151'}
-                >
-                  {link.label}
-                </NavLink>
-              ))}
-              <ExtLink
-                href={whatsappLink}
-                className="text-white px-4 py-2 rounded-lg transition-all font-medium"
-                style={{ backgroundColor: 'var(--color-primary)' }}
-                onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'}
-                onMouseLeave={e => e.currentTarget.style.backgroundColor = 'var(--color-primary)'}
-              >
-                Prenota
-              </ExtLink>
-            </nav>
+        {/* Contenuto */}
+        <div className="relative z-10 h-full flex flex-col items-center justify-center text-center text-white px-6 pb-16 md:pb-20">
+          {/* Etimologia: riga sottile sopra il titolo */}
+          <p
+            className="hero-fade inline-block backdrop-blur-sm rounded-full px-4 py-1.5 mb-5 text-xs md:text-sm tracking-wide"
+            style={{ backgroundColor: 'rgba(0,0,0,0.38)', color: 'rgba(255,255,255,0.95)' }}
+          >
+            Dal greco antico · <span className="italic font-serif">{data.etymology_word} — {data.etymology_greek}</span> · {data.etymology_translation}
+          </p>
 
-            <button
-              className="md:hidden text-gray-700 focus:outline-none"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              style={{ color: mobileMenuOpen ? 'var(--color-primary)' : undefined }}
+          <h1
+            className="hero-fade text-4xl sm:text-5xl md:text-7xl font-light tracking-tight leading-tight mb-3"
+            style={{ animationDelay: '0.15s', textShadow: '0 2px 4px rgba(0,0,0,0.40), 0 4px 24px rgba(0,0,0,0.45)' }}
+          >
+            {data.main_title}
+          </h1>
+
+          <p
+            className="hero-fade text-xl md:text-3xl mb-8"
+            style={{ animationDelay: '0.3s', color: '#ffffff', textShadow: '0 2px 4px rgba(0,0,0,0.40), 0 3px 16px rgba(0,0,0,0.45)' }}
+          >
+            {data.subtitle}
+          </p>
+
+          {/* Pulsanti */}
+          <div className="hero-fade flex flex-col sm:flex-row gap-3" style={{ animationDelay: '0.45s' }}>
+            <a
+              href={bookingLink}
+              {...(isExternalBooking ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="inline-block text-white px-8 py-3 rounded-lg font-medium shadow-lg transition-all hover:opacity-90"
+              style={{ backgroundColor: 'var(--color-primary)' }}
+              onMouseEnter={e => (e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)')}
+              onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'var(--color-primary)')}
             >
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
-                  d={mobileMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
-              </svg>
-            </button>
+              Prenota
+            </a>
+            <a
+              href="#appartamento"
+              className="inline-block text-white px-8 py-3 rounded-lg font-medium backdrop-blur-sm transition-all hover:bg-white/25"
+              style={{ backgroundColor: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.6)' }}
+            >
+              Scopri la casa
+            </a>
           </div>
+        </div>
+      </div>
 
-          {mobileMenuOpen && (
-            <div className="md:hidden mt-4 pb-4">
-              <nav className="flex flex-col space-y-3">
-                {navLinks.map(link => (
-                  <NavLink
-                    key={link.href}
-                    href={link.href}
-                    className="font-medium transition-colors py-2 text-gray-700"
-                    style={{ borderBottom: '1px solid var(--color-primary-100)' }}
-                    onClick={() => setMobileMenuOpen(false)}
-                    onMouseEnter={e => e.currentTarget.style.color = 'var(--color-primary)'}
-                    onMouseLeave={e => e.currentTarget.style.color = '#374151'}
-                  >
-                    {link.label}
-                  </NavLink>
-                ))}
-                <ExtLink
-                  href={whatsappLink}
-                  className="text-white px-4 py-3 rounded-lg text-center font-medium transition-all"
-                  style={{ backgroundColor: 'var(--color-primary)' }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'var(--color-primary)'}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Prenota
-                </ExtLink>
-              </nav>
-            </div>
+      {/* Card con i dati: a cavallo tra la foto e lo sfondo */}
+      {hasCards && (
+        <div className="relative z-20 max-w-3xl mx-auto px-4 sm:px-6 -mt-12 md:-mt-14">
+          <div className="grid grid-cols-3 gap-3 md:gap-4">
+            {data.info_cards.map((card, index) => (
+              <div
+                key={index}
+                className="rounded-lg shadow-sm p-3 md:p-5 text-center hover:shadow-md transition"
+                style={{
+                  backgroundColor: 'var(--color-bg-card)',
+                  border: '1px solid var(--color-primary-100)',
+                  borderLeft: '4px solid var(--color-primary)',
+                }}
+              >
+                <div className="text-2xl md:text-3xl mb-1">{card.icon}</div>
+                <div className="text-lg md:text-2xl font-semibold leading-tight" style={{ color: 'var(--color-text-primary)' }}>
+                  {card.value}
+                </div>
+                <div className="text-xs md:text-sm mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>
+                  {card.label}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Testo di benvenuto: sotto la foto, così la foto resta protagonista */}
+      {(data.welcome_paragraph_1 || data.welcome_paragraph_2) && (
+        <div className="max-w-3xl mx-auto px-6 text-center mt-10 space-y-4">
+          {data.welcome_paragraph_1 && (
+            <p className="text-lg leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              {data.welcome_paragraph_1}
+            </p>
+          )}
+          {data.welcome_paragraph_2 && (
+            <p className="text-lg leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+              {data.welcome_paragraph_2}
+            </p>
           )}
         </div>
-      </header>
-
-      <main>
-        {visibleSections.map(name => (
-          <React.Fragment key={name}>{renderSection(name)}</React.Fragment>
-        ))}
-      </main>
-
-      <Footer logoImage={logoImage} navLinks={navLinks} />
-
-      <a
-        href={whatsappLink}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Contattaci su WhatsApp"
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-full text-white shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl"
-        style={{
-          backgroundColor: '#25D366',
-          opacity: showWhatsapp ? 1 : 0,
-          pointerEvents: showWhatsapp ? 'auto' : 'none',
-          transform: showWhatsapp ? 'translateY(0) scale(1)' : 'translateY(16px) scale(0.95)',
-        }}
-      >
-        <svg className="w-6 h-6 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-        </svg>
-        <span className="text-sm font-semibold hidden sm:inline">Chiedi disponibilità</span>
-      </a>
-    </div>
+      )}
+    </section>
   );
-}
+};
 
-export default App;
+export default Hero;
