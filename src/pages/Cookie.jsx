@@ -15,7 +15,7 @@ const Section = ({ title, children }) => (
 );
 
 const Cookie = () => {
-  const lastUpdate = '30 maggio 2026';
+  const lastUpdate = '23 dicembre 2026';
   const [currentConsent, setCurrentConsent] = useState(
     localStorage.getItem(COOKIE_KEY) || 'non impostato'
   );
@@ -126,6 +126,13 @@ const Cookie = () => {
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap" style={{ color: 'var(--color-text-secondary)' }}>Persistente (localStorage)</td>
                     </tr>
+                    <tr style={{ borderTop: '1px solid var(--color-primary-100)' }}>
+                      <td className="px-4 py-3 font-mono" style={{ color: 'var(--color-text-primary)' }}>iremia_contact_last_sent</td>
+                      <td className="px-4 py-3" style={{ color: 'var(--color-text-secondary)' }}>
+                        Evita invii ripetuti ravvicinati dal modulo di contatto (memorizza solo l'orario dell'ultimo invio)
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap" style={{ color: 'var(--color-text-secondary)' }}>Persistente (localStorage)</td>
+                    </tr>
                   </tbody>
                 </table>
               </div>
@@ -189,6 +196,20 @@ const Cookie = () => {
               impostare propri cookie quando l'utente clicca su tali link ed accede ai rispettivi siti.
               Questi cookie sono gestiti direttamente dalle terze parti e sono soggetti alle loro
               rispettive privacy policy. Il sito iremia.it non ha controllo su tali cookie.
+            </p>
+            <p>
+              Il form di contatto utilizza il servizio antispam <strong>Cloudflare Turnstile</strong>, che viene
+              caricato solo quando l'utente interagisce con il modulo. Serve esclusivamente a distinguere le
+              persone dai programmi automatici e può utilizzare cookie o strumenti tecnici strettamente
+              necessari alla sicurezza, non impiegati per profilazione o pubblicità. Per i dettagli:{' '}
+              <a
+                href="https://www.cloudflare.com/turnstile-privacy-policy/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--color-primary)' }}
+              >
+                informativa Cloudflare su Turnstile
+              </a>.
             </p>
           </Section>
 
