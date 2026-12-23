@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Save, Mail, Phone, MapPin, Code } from 'lucide-react';
+import { Save, Mail, Phone, MapPin } from 'lucide-react';
 import { contentService } from '../../lib/contentService';
 
 const ContactInfoManager = () => {
@@ -19,9 +19,6 @@ const ContactInfoManager = () => {
     address_line2: 'Lama Mocogno (MO)',
     address_line3: '850 m s.l.m.',
     map_embed_url: '',
-    emailjs_service_id: 'service_7hmscff',
-    emailjs_template_id: 'template_molmw8x',
-    emailjs_public_key: 'GF7_kONoo8HL9IqWX',
     tagline: 'Il tuo rifugio di pace a Lama Mocogno',
     copyright_year: new Date().getFullYear(),
     cir_code: '036018-AT-00002',
@@ -49,9 +46,6 @@ const ContactInfoManager = () => {
           address_line2: data.address_line2 || 'Lama Mocogno (MO)',
           address_line3: data.address_line3 || '850 m s.l.m.',
           map_embed_url: data.map_embed_url || '',
-          emailjs_service_id: data.emailjs_service_id || 'service_7hmscff',
-          emailjs_template_id: data.emailjs_template_id || 'template_molmw8x',
-          emailjs_public_key: data.emailjs_public_key || 'GF7_kONoo8HL9IqWX',
           tagline: data.tagline || 'Il tuo rifugio di pace a Lama Mocogno',
           copyright_year: data.copyright_year || new Date().getFullYear(),
           cir_code: data.cir_code || '036018-AT-00002',
@@ -265,52 +259,6 @@ const ContactInfoManager = () => {
             <p className="text-xs text-gray-500 mt-2">
               💡 Vai su Google Maps → Condividi → Incorpora mappa → Copia HTML
             </p>
-          </div>
-        </div>
-
-        {/* EmailJS Config */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h4 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
-            <Code size={20} className="text-teal-600" />
-            Configurazione EmailJS
-          </h4>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Service ID
-              </label>
-              <input
-                type="text"
-                value={formData.emailjs_service_id}
-                onChange={(e) => updateField('emailjs_service_id', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent font-mono text-sm"
-                placeholder="service_xxxxxxx"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Template ID
-              </label>
-              <input
-                type="text"
-                value={formData.emailjs_template_id}
-                onChange={(e) => updateField('emailjs_template_id', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent font-mono text-sm"
-                placeholder="template_xxxxxxx"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Public Key
-              </label>
-              <input
-                type="text"
-                value={formData.emailjs_public_key}
-                onChange={(e) => updateField('emailjs_public_key', e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent font-mono text-sm"
-                placeholder="xxxxxxxxxxxxxxx"
-              />
-            </div>
           </div>
         </div>
 
