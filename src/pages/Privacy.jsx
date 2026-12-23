@@ -13,7 +13,7 @@ const Section = ({ title, children }) => (
 );
 
 const Privacy = () => {
-  const lastUpdate = '30 maggio 2026';
+  const lastUpdate = '23 dicembre 2026';
 
   return (
     <div
@@ -71,8 +71,9 @@ const Privacy = () => {
 
           <Section title="2. Dati raccolti e finalità">
             <p>
-              Il sito <strong>iremia.it</strong> raccoglie dati personali esclusivamente attraverso lo strumento
-              di analisi statistica Google Analytics. Non vengono raccolti, memorizzati o trattati altri dati
+              Il sito <strong>iremia.it</strong> raccoglie dati personali attraverso lo strumento di analisi
+              statistica Google Analytics (solo previo consenso) e attraverso il form di contatto, esclusivamente
+              se l'utente sceglie di compilarlo. Non vengono raccolti, memorizzati o trattati altri dati
               personali dei visitatori.
             </p>
             <p>
@@ -86,9 +87,18 @@ const Privacy = () => {
               dati che permettano l'identificazione diretta del visitatore.
             </p>
             <p>
-              Il form di contatto presente nel sito invia i messaggi direttamente via email al titolare
-              tramite il servizio EmailJS. I dati inseriti (nome, email, messaggio) <strong>non vengono
-              memorizzati</strong> in alcun database del sito e non sono soggetti a ulteriore trattamento.
+              <strong>Form di contatto.</strong> Se l'utente compila il form, vengono trattati i dati che inserisce
+              volontariamente (nome, indirizzo email e testo del messaggio) al solo scopo di rispondere alla
+              richiesta. Il messaggio viene inviato via email al titolare tramite il servizio Resend, attraverso
+              una funzione del sito. I dati inseriti <strong>non vengono memorizzati</strong> in
+              alcun database del sito.
+            </p>
+            <p>
+              <strong>Protezione antispam.</strong> Per proteggere il form dall'invio automatico di messaggi
+              indesiderati viene utilizzato il servizio Cloudflare Turnstile, che si carica solo quando l'utente
+              interagisce con il modulo. Turnstile elabora segnali tecnici (come indirizzo IP, tipo di browser e
+              user agent) al solo fine di distinguere le persone dai programmi automatici. L'indirizzo IP viene
+              inoltre utilizzato per pochi minuti, solo in memoria, per limitare gli invii ripetuti ravvicinati.
             </p>
           </Section>
 
@@ -101,6 +111,12 @@ const Privacy = () => {
             <p>
               In assenza di consenso, Google Analytics non viene attivato e nessun dato viene raccolto.
             </p>
+            <p>
+              Il trattamento dei dati inseriti nel form di contatto si basa sull'art. 6, par. 1, lett. b) del
+              GDPR (misure precontrattuali adottate su richiesta dell'interessato, ad esempio per fornire
+              informazioni o verificare la disponibilità). La protezione antispam si basa sul legittimo
+              interesse del titolare a garantire la sicurezza del sito (art. 6, par. 1, lett. f).
+            </p>
           </Section>
 
           <Section title="4. Destinatari dei dati">
@@ -111,7 +127,27 @@ const Privacy = () => {
               ai sensi dell'art. 45 GDPR.
             </p>
             <p>
-              I dati non vengono ceduti, venduti o comunicati ad altri soggetti terzi.
+              I dati inseriti nel form di contatto sono trattati, in qualità di responsabili del trattamento,
+              da Resend (servizio di invio email) e dal fornitore dell'infrastruttura che ospita il sito. I segnali
+              tecnici del controllo antispam sono trattati da Cloudflare, Inc., che agisce come responsabile
+              per la protezione del sito e, per il miglioramento del servizio Turnstile, come titolare
+              autonomo, secondo la propria{' '}
+              <a
+                href="https://www.cloudflare.com/turnstile-privacy-policy/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'var(--color-primary)' }}
+              >
+                informativa su Turnstile
+              </a>.
+            </p>
+            <p>
+              I fornitori indicati hanno sede negli Stati Uniti: i trasferimenti di dati avvengono sulla base
+              delle garanzie previste dal GDPR (come il EU-US Data Privacy Framework o le clausole
+              contrattuali standard).
+            </p>
+            <p>
+              I dati non vengono ceduti, venduti o comunicati ad altri soggetti terzi oltre a quelli indicati.
             </p>
           </Section>
 
@@ -122,7 +158,8 @@ const Privacy = () => {
             </p>
             <p>
               I messaggi inviati tramite il form di contatto vengono conservati nella casella email
-              del titolare per il tempo necessario a gestire la comunicazione.
+              del titolare per il tempo necessario a gestire la comunicazione. I fornitori tecnici
+              possono conservare registri tecnici di invio per il periodo previsto dai rispettivi servizi.
             </p>
           </Section>
 
@@ -164,8 +201,9 @@ const Privacy = () => {
 
           <Section title="8. Sicurezza">
             <p>
-              Il sito è ospitato su infrastruttura Vercel con connessione cifrata HTTPS. Il database
-              dei contenuti è gestito tramite Supabase, che adotta misure di sicurezza conformi agli
+              Il sito è ospitato su un'infrastruttura cloud con connessione cifrata HTTPS, che protegge anche
+              i dati inviati tramite il form di contatto. Il database
+              dei contenuti è gestito tramite un servizio cloud che adotta misure di sicurezza conformi agli
               standard del settore. Nessun dato personale dei visitatori è memorizzato nel database.
             </p>
           </Section>
