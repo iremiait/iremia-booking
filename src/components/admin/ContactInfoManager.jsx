@@ -19,7 +19,7 @@ const ContactInfoManager = () => {
     address_line2: 'Lama Mocogno (MO)',
     address_line3: '850 m s.l.m.',
     map_embed_url: '',
-    tagline: 'Il tuo rifugio di pace a Lama Mocogno',
+    tagline: 'Qui il tempo rallenta, a Lama Mocogno',
     copyright_year: new Date().getFullYear(),
     cir_code: '036018-AT-00002',
     cin_code: 'IT036018C2UE6SRL2D'
@@ -46,7 +46,7 @@ const ContactInfoManager = () => {
           address_line2: data.address_line2 || 'Lama Mocogno (MO)',
           address_line3: data.address_line3 || '850 m s.l.m.',
           map_embed_url: data.map_embed_url || '',
-          tagline: data.tagline || 'Il tuo rifugio di pace a Lama Mocogno',
+          tagline: data.tagline || 'Qui il tempo rallenta, a Lama Mocogno',
           copyright_year: data.copyright_year || new Date().getFullYear(),
           cir_code: data.cir_code || '036018-AT-00002',
           cin_code: data.cin_code || 'IT036018C2UE6SRL2D'
@@ -277,7 +277,7 @@ const ContactInfoManager = () => {
                 value={formData.tagline}
                 onChange={(e) => updateField('tagline', e.target.value)}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                placeholder="Il tuo rifugio di pace a Lama Mocogno"
+                placeholder="Qui il tempo rallenta, a Lama Mocogno"
               />
             </div>
             <div className="grid md:grid-cols-3 gap-4">
