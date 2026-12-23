@@ -95,8 +95,7 @@ const Privacy = () => {
             </p>
             <p>
               <strong>Protezione antispam.</strong> Per proteggere il form dall'invio automatico di messaggi
-              indesiderati viene utilizzato il servizio Cloudflare Turnstile, che si carica solo quando l'utente
-              interagisce con il modulo. Turnstile elabora segnali tecnici (come indirizzo IP, tipo di browser e
+              indesiderati viene utilizzato un servizio antispam di terze parti, che si carica solo quando l'utente interagisce con il modulo. Il servizio elabora segnali tecnici (come indirizzo IP, tipo di browser e
               user agent) al solo fine di distinguere le persone dai programmi automatici. L'indirizzo IP viene
               inoltre utilizzato per pochi minuti, solo in memoria, per limitare gli invii ripetuti ravvicinati.
             </p>
@@ -129,17 +128,9 @@ const Privacy = () => {
             <p>
               I dati inseriti nel form di contatto sono trattati, in qualità di responsabili del trattamento,
               da Resend (servizio di invio email) e dal fornitore dell'infrastruttura che ospita il sito. I segnali
-              tecnici del controllo antispam sono trattati da Cloudflare, Inc., che agisce come responsabile
-              per la protezione del sito e, per il miglioramento del servizio Turnstile, come titolare
-              autonomo, secondo la propria{' '}
-              <a
-                href="https://www.cloudflare.com/turnstile-privacy-policy/"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: 'var(--color-primary)' }}
-              >
-                informativa su Turnstile
-              </a>.
+              tecnici del controllo antispam sono trattati dal fornitore del servizio, che può agire come
+              responsabile del trattamento per la protezione del sito e, per il miglioramento del proprio
+              servizio, come titolare autonomo, secondo la propria informativa.
             </p>
             <p>
               I fornitori indicati hanno sede negli Stati Uniti: i trasferimenti di dati avvengono sulla base
