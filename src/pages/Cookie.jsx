@@ -198,18 +198,10 @@ const Cookie = () => {
               rispettive privacy policy. Il sito iremia.it non ha controllo su tali cookie.
             </p>
             <p>
-              Il form di contatto utilizza il servizio antispam <strong>Cloudflare Turnstile</strong>, che viene
-              caricato solo quando l'utente interagisce con il modulo. Serve esclusivamente a distinguere le
-              persone dai programmi automatici e può utilizzare cookie o strumenti tecnici strettamente
-              necessari alla sicurezza, non impiegati per profilazione o pubblicità. Per i dettagli:{' '}
-              <a
-                href="https://www.cloudflare.com/turnstile-privacy-policy/"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ color: 'var(--color-primary)' }}
-              >
-                informativa Cloudflare su Turnstile
-              </a>.
+              Il form di contatto utilizza un servizio antispam di terze parti, che viene caricato solo
+              quando l'utente interagisce con il modulo. Serve esclusivamente a distinguere le persone dai
+              programmi automatici e può utilizzare cookie o strumenti tecnici strettamente necessari alla
+              sicurezza, non impiegati per profilazione o pubblicità.
             </p>
           </Section>
 
