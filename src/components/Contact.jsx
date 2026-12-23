@@ -302,9 +302,6 @@ const Contact = () => {
               </div>
             )}
 
-            <p className="text-xs text-center" style={{ color: 'var(--color-text-muted)' }}>
-              Modulo protetto da Cloudflare Turnstile contro lo spam.
-            </p>
           </form>
         </div>
 
