@@ -17,7 +17,7 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
   }, []);
 
   const defaultHeroData = {
-    main_title: 'Il tuo rifugio di pace',
+    main_title: 'Qui il tempo rallenta',
     subtitle: 'a Lama Mocogno',
     etymology_word: 'Iremía',
     etymology_greek: 'ηρεμία',
