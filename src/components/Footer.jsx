@@ -20,7 +20,7 @@ const Footer = ({ logoImage, navLinks = [] }) => {
     setLoading(false);
   };
 
-  const tagline = contactData?.tagline || 'Il tuo rifugio di pace a Lama Mocogno';
+  const tagline = contactData?.tagline || 'Qui il tempo rallenta, a Lama Mocogno';
   const email = contactData?.email || 'iremiait@gmail.com';
   const phone = contactData?.phone || '+39 347 416 0611';
   const whatsappLink = contactData?.whatsapp_link || 'https://wa.me/393474160611';
