@@ -86,6 +86,23 @@ const Footer = ({ logoImage, navLinks = [] }) => {
           )}
         </div>
 
+        {/* Accesso all'area riservata: discreto, riservato al titolare */}
+        <div className="flex justify-end mt-4">
+          <a
+            href="/admin"
+            rel="nofollow"
+            aria-label="Area riservata"
+            title="Area riservata"
+            className="opacity-25 hover:opacity-80 transition-opacity"
+            style={{ color: 'white' }}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </a>
+        </div>
+
         <div className="mt-6 pt-6" style={{ borderTop: '1px solid rgba(255,255,255,0.15)' }}>
           <div className="text-center">
             <p className="text-sm" style={{ color: 'rgba(255,255,255,0.5)' }}>
