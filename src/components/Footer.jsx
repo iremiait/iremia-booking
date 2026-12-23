@@ -87,7 +87,7 @@ const Footer = ({ logoImage, navLinks = [] }) => {
         </div>
 
         {/* Accesso all'area riservata: discreto, riservato al titolare */}
-        <div className="flex justify-end mt-4">
+        <div className="hidden md:flex justify-end mt-4">
           <a
             href="/admin"
             rel="nofollow"
