@@ -172,9 +172,9 @@ function App() {
       <header className="shadow-sm sticky top-0 z-50" style={{ backgroundColor: 'var(--color-bg-header)' }}>
         <div className="max-w-7xl mx-auto px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
-            <NavLink href="#top" className="cursor-pointer">
+            <NavLink href="#top" className="cursor-pointer flex-shrink-0">
               {/* FIX: logo più compatto, testo più visibile su entrambi mobile e desktop */}
-              <img src={logoImage} alt="Iremia" className="h-10 md:h-20" />
+              <img src={logoImage} alt="Iremia" className="h-12 md:h-24 lg:h-20 xl:h-24" />
             </NavLink>
 
             <nav className="hidden lg:flex gap-6 items-center">
