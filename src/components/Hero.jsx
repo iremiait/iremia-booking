@@ -3,6 +3,7 @@ import { contentService } from '../lib/contentService';
 
 const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
   const [heroData, setHeroData] = useState(null);
+  const [imgReady, setImgReady] = useState(false);
 
   useEffect(() => {
     const fetchHeroData = async () => {
@@ -15,6 +16,20 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
     };
     fetchHeroData();
   }, []);
+
+  // La foto compare con una dissolvenza solo quando è davvero caricata
+  useEffect(() => {
+    if (!heroImage) {
+      setImgReady(false);
+      return undefined;
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => { if (!cancelled) setImgReady(true); };
+    img.onerror = () => { if (!cancelled) setImgReady(true); };
+    img.src = heroImage;
+    return () => { cancelled = true; };
+  }, [heroImage]);
 
   const defaultHeroData = {
     main_title: 'Qui il tempo rallenta',
@@ -38,13 +53,17 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
   return (
     <section className="relative">
       {/* Foto: a tutta larghezza ma più bassa, così si intravede la sezione successiva */}
-      <div className="relative overflow-hidden rounded-b-[2rem] shadow-xl h-[68vh] min-h-[480px] md:h-[78vh]">
+      <div
+        className="relative overflow-hidden rounded-b-[2rem] shadow-xl h-[68vh] min-h-[480px] md:h-[78vh]"
+        style={{ backgroundColor: 'var(--color-primary-dark)' }}
+      >
         {/* Sfondo con zoom lento */}
         <div
           className="hero-zoom absolute inset-0 bg-cover bg-center"
           style={{
-            backgroundColor: 'var(--color-primary-dark)',
             backgroundImage: heroImage ? `url('${heroImage}')` : undefined,
+            opacity: imgReady ? 1 : 0,
+            transition: 'opacity 0.6s ease',
           }}
         ></div>
 
