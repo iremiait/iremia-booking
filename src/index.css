@@ -37,12 +37,24 @@ body {
 /* Scroll offset per header fisso — mobile più basso, desktop più alto */
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  scroll-padding-top: 88px;
 }
 
 @media (min-width: 768px) {
   html {
+    scroll-padding-top: 116px;
+  }
+}
+
+@media (min-width: 1024px) {
+  html {
     scroll-padding-top: 100px;
+  }
+}
+
+@media (min-width: 1280px) {
+  html {
+    scroll-padding-top: 116px;
   }
 }
 
@@ -148,7 +160,7 @@ html {
 
 /* =========================================================
    "Chi siamo": posizione di arrivo quando si clicca la voce del menu.
-   Compensa il margine globale di scroll-padding-top (80px / 100px),
+   Compensa il margine globale di scroll-padding-top (88px / 116px / 100px / 116px),
    così la sezione parte subito sotto il menu senza mostrare quella sopra.
    Se serve più spazio sopra la card, aumenta i valori (es. -26px -> -10px).
    ========================================================= */
