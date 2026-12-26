@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Popup from './components/Popup';
 import CookieBanner from './components/CookieBanner';
 import Hero from './components/Hero';
@@ -59,9 +59,49 @@ const ExtLink = ({ href, children, onClick, style, onMouseEnter, onMouseLeave, c
   return React.createElement('a', { href, target: '_blank', rel: 'noopener noreferrer', onClick, style, onMouseEnter, onMouseLeave, className }, children);
 };
 
+// Valori ricordati dal browser: alla visita successiva il sito parte già con colori e logo giusti
+const THEME_KEYS = [
+  '--color-primary', '--color-primary-dark', '--color-primary-light', '--color-primary-50',
+  '--color-primary-100', '--color-accent', '--color-accent-dark', '--color-accent-light',
+  '--color-text-primary', '--color-text-secondary', '--color-text-muted', '--color-bg-primary',
+  '--color-bg-secondary', '--color-bg-card', '--color-bg-header',
+];
+const readCache = (key) => {
+  try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+};
+const writeCache = (key, value) => {
+  try { if (value) localStorage.setItem(key, value); } catch (e) { /* niente */ }
+};
+
+// Logo dell'header: si mostra solo quando è caricato, con una dissolvenza, senza salti di dimensione
+const HeaderLogo = ({ src }) => {
+  const [loaded, setLoaded] = useState(false);
+  const imgRef = useRef(null);
+  const size = 'h-12 md:h-24 lg:h-20 xl:h-24';
+
+  useEffect(() => {
+    if (imgRef.current && imgRef.current.complete && imgRef.current.naturalWidth > 0) setLoaded(true);
+  }, [src]);
+
+  if (!src) return <div aria-hidden="true" className={`${size} w-24`} />;
+
+  return (
+    <img
+      ref={imgRef}
+      src={src}
+      alt="Iremia"
+      className={size}
+      style={{ opacity: loaded ? 1 : 0, transition: 'opacity 0.25s ease' }}
+      onLoad={() => setLoaded(true)}
+    />
+  );
+};
+
 function App() {
-  const [heroImage, setHeroImage] = useState('');
-  const [logoImage, setLogoImage] = useState('/logo.png');
+  const [heroImage, setHeroImage] = useState(() => readCache('iremia_hero'));
+  const [logoImage, setLogoImage] = useState(() => readCache('iremia_logo'));
+  const [hasCache] = useState(() => Boolean(readCache('iremia_logo') && readCache('iremia_theme_vars')));
+  const [veilTimedOut, setVeilTimedOut] = useState(false);
   const [galleryImages, setGalleryImages] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
@@ -69,6 +109,12 @@ function App() {
   const [menuRows, setMenuRows] = useState([]);
   const [sectionsReady, setSectionsReady] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Sicurezza: se i dati tardano, il velo sparisce comunque dopo 3 secondi
+  useEffect(() => {
+    const timer = setTimeout(() => setVeilTimedOut(true), 3000);
+    return () => clearTimeout(timer);
+  }, []);
   const [whatsappLink, setWhatsappLink] = useState('https://wa.me/393474160611?text=Ciao!%20Vorrei%20prenotare');
   const [showWhatsapp, setShowWhatsapp] = useState(false);
 
@@ -104,15 +150,26 @@ function App() {
           supabase.from('menu_items').select('*').then(r => r.data || []).catch(() => []),
         ]);
 
-        if (themeData) themeService.applyTheme(themeData);
+        if (themeData) {
+          themeService.applyTheme(themeData);
+          const vars = {};
+          THEME_KEYS.forEach((key) => { vars[key] = document.documentElement.style.getPropertyValue(key); });
+          writeCache('iremia_theme_vars', JSON.stringify(vars));
+        }
 
         if (contactData?.whatsapp_link) {
           setWhatsappLink(contactData.whatsapp_link + '?text=Ciao!%20Vorrei%20prenotare');
         }
 
         if (imagesData) {
-          if (imagesData.hero_url) setHeroImage(imagesData.hero_url);
-          if (imagesData.logo_url) setLogoImage(imagesData.logo_url);
+          if (imagesData.hero_url) {
+            setHeroImage(imagesData.hero_url);
+            writeCache('iremia_hero', imagesData.hero_url);
+          }
+          if (imagesData.logo_url) {
+            setLogoImage(imagesData.logo_url);
+            writeCache('iremia_logo', imagesData.logo_url);
+          }
           if (imagesData.gallery_urls?.length > 0) {
             setGalleryImages(
               imagesData.gallery_urls.map((item, index) =>
@@ -124,6 +181,9 @@ function App() {
           }
         }
 
+        // Il vecchio logo del progetto serve solo se nel database non ce n'è nessuno
+        setLogoImage((prev) => prev || '/logo.png');
+
         setReviews(reviewsData);
         setReviewsLoading(false);
 
@@ -133,6 +193,7 @@ function App() {
 
       } catch (error) {
         console.error('Errore caricamento dati:', error);
+        setLogoImage((prev) => prev || '/logo.png');
         setReviewsLoading(false);
         setSectionsReady(true);
       }
@@ -165,6 +226,22 @@ function App() {
       className="min-h-screen"
       style={{ background: 'linear-gradient(to bottom, var(--color-primary-100), var(--color-primary-50), var(--color-primary-100))' }}
     >
+      {/* Primissima visita: un velo pulito finché non arrivano colori e logo, poi dissolvenza */}
+      {!hasCache && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'fixed', inset: 0, zIndex: 100, backgroundColor: '#f0fdfa',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            opacity: sectionsReady || veilTimedOut ? 0 : 1, transition: 'opacity 0.4s ease', pointerEvents: 'none',
+          }}
+        >
+          <div
+            className="animate-spin rounded-full h-10 w-10 border-4 border-t-transparent"
+            style={{ borderColor: '#1B7B7E', borderTopColor: 'transparent' }}
+          ></div>
+        </div>
+      )}
       <Popup />
       <CookieBanner />
       {showSnow && <SnowFall />}
@@ -174,7 +251,7 @@ function App() {
           <div className="flex items-center justify-between">
             <NavLink href="#top" className="cursor-pointer flex-shrink-0">
               {/* FIX: logo più compatto, testo più visibile su entrambi mobile e desktop */}
-              <img src={logoImage} alt="Iremia" className="h-12 md:h-24 lg:h-20 xl:h-24" />
+              <HeaderLogo key={logoImage} src={logoImage} />
             </NavLink>
 
             <nav className="hidden lg:flex gap-6 items-center">
