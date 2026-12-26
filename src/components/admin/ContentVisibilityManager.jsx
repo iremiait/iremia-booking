@@ -98,7 +98,7 @@ const ContentVisibilityManager = () => {
       'about': '👥', 'hero': '🎯', 'activities': '🎿',
       'restaurants': '🍽️', 'poi': '📍', 'faqs': '❓',
       'house_rules': '🏠', 'contact': '📧',
-      'apartment': '🛏️', 'gallery': '🖼️', 'reviews': '⭐', 'zone': '🏔️'
+      'apartment': '🛏️', 'gallery': '🖼️', 'reviews': '⭐', 'zone': '🏔️', 'snow': '❄️'
     };
     return icons[sectionName] || '📄';
   };
@@ -116,7 +116,8 @@ const ContentVisibilityManager = () => {
       'apartment': 'Mostra la descrizione dell\'appartamento e i servizi (Cosa troverai)',
       'gallery': 'Mostra la galleria fotografica',
       'reviews': 'Mostra le recensioni degli ospiti',
-      'zone': 'Mostra il riquadro "La Zona" con la presentazione del territorio'
+      'zone': 'Mostra il riquadro "La Zona" con la presentazione del territorio',
+      'snow': 'Effetto neve: fiocchi che cadono su tutto il sito e cumuli sopra il footer (non è una sezione: serve solo ad accenderlo o spegnerlo)'
     };
     return descriptions[sectionName] || '';
   };
