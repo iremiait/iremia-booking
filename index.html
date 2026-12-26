@@ -3,6 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/logo.png" />
+
+    <!-- Colori del sito ricordati dalla visita precedente: applicati subito, prima di disegnare la pagina -->
+    <script>
+      try {
+        var t = JSON.parse(localStorage.getItem('iremia_theme_vars') || 'null');
+        if (t) { for (var k in t) { if (t[k]) document.documentElement.style.setProperty(k, t[k]); } }
+      } catch (e) {}
+    </script>
+
+    <!-- Font: caricati dall'HTML (più veloce che dal file CSS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
     <!-- SEO Meta Tags -->
