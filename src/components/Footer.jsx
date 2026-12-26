@@ -36,12 +36,16 @@ const Footer = ({ logoImage, navLinks = [] }) => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Logo */}
           <div>
-            <img
-              src={logoImage}
-              alt="Iremia"
-              loading="lazy"
-              className="h-24 mb-4 brightness-0 invert"
-            />
+            {logoImage ? (
+              <img
+                src={logoImage}
+                alt="Iremia"
+                loading="lazy"
+                className="h-24 mb-4 brightness-0 invert"
+              />
+            ) : (
+              <div aria-hidden="true" className="h-24 mb-4" />
+            )}
             <p className="text-sm mt-2" style={{ color: 'rgba(255,255,255,0.75)' }}>
               {tagline}
             </p>
