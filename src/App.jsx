@@ -12,6 +12,7 @@ import FAQs from './components/FAQs';
 import Gallery from './components/Gallery';
 import Reviews from './components/Reviews';
 import Zone from './components/Zone';
+import { SnowFall, SnowDrifts } from './components/Snow';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import { supabase } from './lib/supabase';
@@ -66,6 +67,7 @@ function App() {
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [sectionRows, setSectionRows] = useState([]);
   const [menuRows, setMenuRows] = useState([]);
+  const [sectionsReady, setSectionsReady] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [whatsappLink, setWhatsappLink] = useState('https://wa.me/393474160611?text=Ciao!%20Vorrei%20prenotare');
   const [showWhatsapp, setShowWhatsapp] = useState(false);
@@ -73,6 +75,8 @@ function App() {
   // Menu: ordine, nomi e voci attive si gestiscono in dashboard (scheda "Menu").
   // Una voce compare solo se la sua sezione è visibile in Visibilità.
   const visibleSections = buildSectionList(sectionRows);
+  const snowRow = sectionRows.find(r => r.section_name === 'snow');
+  const showSnow = sectionsReady && (snowRow ? snowRow.is_visible !== false : true);
   const navLinks = buildMenuLinks(menuRows, visibleSections);
 
   useEffect(() => {
@@ -125,10 +129,12 @@ function App() {
 
         setSectionRows(sectionsData);
         setMenuRows(menuData);
+        setSectionsReady(true);
 
       } catch (error) {
         console.error('Errore caricamento dati:', error);
         setReviewsLoading(false);
+        setSectionsReady(true);
       }
     };
 
@@ -161,6 +167,7 @@ function App() {
     >
       <Popup />
       <CookieBanner />
+      {showSnow && <SnowFall />}
 
       <header className="shadow-sm sticky top-0 z-50" style={{ backgroundColor: 'var(--color-bg-header)' }}>
         <div className="max-w-7xl mx-auto px-4 py-2 sm:px-6 lg:px-8">
@@ -170,12 +177,12 @@ function App() {
               <img src={logoImage} alt="Iremia" className="h-10 md:h-20" />
             </NavLink>
 
-            <nav className="hidden md:flex gap-6 items-center">
+            <nav className="hidden lg:flex gap-6 items-center">
               {navLinks.map(link => (
                 <NavLink
                   key={link.href}
                   href={link.href}
-                  className="font-medium transition-colors text-gray-700"
+                  className="font-medium whitespace-nowrap transition-colors text-gray-700"
                   onMouseEnter={e => e.currentTarget.style.color = 'var(--color-primary)'}
                   onMouseLeave={e => e.currentTarget.style.color = '#374151'}
                 >
@@ -194,7 +201,7 @@ function App() {
             </nav>
 
             <button
-              className="md:hidden text-gray-700 focus:outline-none"
+              className="lg:hidden text-gray-700 focus:outline-none"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               style={{ color: mobileMenuOpen ? 'var(--color-primary)' : undefined }}
             >
@@ -206,7 +213,7 @@ function App() {
           </div>
 
           {mobileMenuOpen && (
-            <div className="md:hidden mt-4 pb-4">
+            <div className="lg:hidden mt-4 pb-4 max-h-[calc(100vh-5rem)] overflow-y-auto">
               <nav className="flex flex-col space-y-3">
                 {navLinks.map(link => (
                   <NavLink
@@ -243,6 +250,7 @@ function App() {
         ))}
       </main>
 
+      {showSnow && <SnowDrifts />}
       <Footer logoImage={logoImage} navLinks={navLinks} />
 
       <a
