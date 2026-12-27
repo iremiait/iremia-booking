@@ -14,6 +14,7 @@ import Reviews from './components/Reviews';
 import Zone from './components/Zone';
 import { SnowFall, SnowDrifts } from './components/Snow';
 import BookingSection from './components/BookingSection';
+import Features from './components/Features';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import { supabase } from './lib/supabase';
@@ -24,12 +25,12 @@ import { buildMenuLinks } from './lib/menuConfig';
 
 // Ordine di base delle sezioni (usato se manca una riga nella tabella section_visibility)
 const DEFAULT_ORDER = [
-  'hero', 'apartment', 'house_rules', 'booking', 'about', 'activities',
+  'hero', 'apartment', 'features', 'house_rules', 'booking', 'about', 'activities',
   'restaurants', 'poi', 'faqs', 'gallery', 'reviews', 'zone', 'contact',
 ];
 
 // Sezioni sempre mostrate finché non vengono nascoste esplicitamente dalla dashboard
-const ALWAYS_PRESENT = ['hero', 'apartment', 'house_rules', 'booking', 'gallery', 'reviews', 'zone', 'contact'];
+const ALWAYS_PRESENT = ['hero', 'apartment', 'features', 'house_rules', 'booking', 'gallery', 'reviews', 'zone', 'contact'];
 
 // Costruisce l'elenco delle sezioni visibili, nell'ordine scelto in Visibilità & Ordine
 const buildSectionList = (rows) => {
@@ -207,6 +208,7 @@ function App() {
     switch (name) {
       case 'hero': return <Hero heroImage={heroImage} bookingLink={whatsappLink} />;
       case 'apartment': return <Apartment />;
+      case 'features': return <Features />;
       case 'house_rules': return <HouseRules />;
       case 'booking': return <BookingSection />;
       case 'about': return <About />;
