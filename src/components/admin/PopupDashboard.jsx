@@ -16,6 +16,7 @@ import HeroSectionManager from './HeroSectionManager';
 import PopupManager from './PopupManager';
 import ThemeManager from './ThemeManager';
 import ApartmentManager from './ApartmentManager';
+import FeaturesManager from './FeaturesManager';
 import ZoneManager from './ZoneManager';
 
 const PopupDashboard = ({ onLogout }) => {
@@ -24,6 +25,7 @@ const PopupDashboard = ({ onLogout }) => {
     { id: 'reviews', label: 'Recensioni', icon: '⭐', component: ReviewManager },
     { id: 'hero', label: 'Hero Section', icon: '🎯', component: HeroSectionManager },
     { id: 'apartment', label: 'Appartamento', icon: '🏠', component: ApartmentManager },
+    { id: 'features', label: 'Cosa troverai', icon: '✨', component: FeaturesManager },
     { id: 'zone', label: 'La Zona', icon: '🗺️', component: ZoneManager },
     { id: 'about', label: 'Chi Siamo', icon: 'ℹ️', component: AboutManager },
     { id: 'houseRules', label: 'Regole Casa', icon: '📋', component: HouseRulesManager },
