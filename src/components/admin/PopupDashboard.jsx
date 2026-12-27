@@ -10,6 +10,7 @@ import FAQManager from './FAQManager';
 import ContentVisibilityManager from './ContentVisibilityManager';
 import MenuManager from './MenuManager';
 import HouseRulesManager from './HouseRulesManager';
+import BookingManager from './BookingManager';
 import ContactInfoManager from './ContactInfoManager';
 import HeroSectionManager from './HeroSectionManager';
 import PopupManager from './PopupManager';
@@ -26,6 +27,7 @@ const PopupDashboard = ({ onLogout }) => {
     { id: 'zone', label: 'La Zona', icon: '🗺️', component: ZoneManager },
     { id: 'about', label: 'Chi Siamo', icon: 'ℹ️', component: AboutManager },
     { id: 'houseRules', label: 'Regole Casa', icon: '📋', component: HouseRulesManager },
+    { id: 'booking', label: 'Prenota', icon: '🔗', component: BookingManager },
     { id: 'contact', label: 'Contatti', icon: '📧', component: ContactInfoManager },
     { id: 'activities', label: 'Attività', icon: '🎿', component: ActivityManager },
     { id: 'restaurants', label: 'Ristoranti', icon: '🍽️', component: RestaurantManager },
