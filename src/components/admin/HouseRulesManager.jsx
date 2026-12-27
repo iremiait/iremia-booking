@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Save, Plus, Trash2, Clock, Home } from 'lucide-react';
 import { contentService } from '../../lib/contentService';
-import { BookingOptions } from '../HouseRules';
 
 const HouseRulesManager = () => {
   const [rulesData, setRulesData] = useState(null);
@@ -15,14 +14,6 @@ const HouseRulesManager = () => {
     checkin_end: '21:00',
     checkout_time: '11:00',
     rules: [],
-    show_airbnb_section: true,
-    airbnb_text: 'Preferisci prenotare tramite Airbnb?',
-    airbnb_link: 'https://airbnb.it/h/iremia',
-    airbnb_button_text: 'Prenota su Airbnb',
-    show_booking_section: false,
-    booking_text: 'Preferisci prenotare tramite Booking?',
-    booking_link: '',
-    booking_button_text: 'Prenota su Booking'
   });
 
   const [newRule, setNewRule] = useState({
@@ -47,14 +38,6 @@ const HouseRulesManager = () => {
           checkin_end: data.checkin_end || '21:00',
           checkout_time: data.checkout_time || '11:00',
           rules: data.rules || [],
-          show_airbnb_section: data.show_airbnb_section !== false,
-          airbnb_text: data.airbnb_text || 'Preferisci prenotare tramite Airbnb?',
-          airbnb_link: data.airbnb_link || 'https://airbnb.it/h/iremia',
-          airbnb_button_text: data.airbnb_button_text || 'Prenota su Airbnb',
-          show_booking_section: data.show_booking_section === true,
-          booking_text: data.booking_text || 'Preferisci prenotare tramite Booking?',
-          booking_link: data.booking_link || '',
-          booking_button_text: data.booking_button_text || 'Prenota su Booking'
         });
       }
     } catch (error) {
@@ -269,129 +252,6 @@ const HouseRulesManager = () => {
           </div>
         </div>
 
-        {/* Sezione Airbnb */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="text-lg font-medium text-gray-900">Sezione Airbnb</h4>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={formData.show_airbnb_section}
-                onChange={(e) => updateField('show_airbnb_section', e.target.checked)}
-                className="w-5 h-5 text-teal-600 rounded focus:ring-teal-500"
-              />
-              <span className="text-sm font-medium text-gray-700">Mostra sezione</span>
-            </label>
-          </div>
-
-          {formData.show_airbnb_section && (
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Testo introduttivo
-                </label>
-                <input
-                  type="text"
-                  value={formData.airbnb_text}
-                  onChange={(e) => updateField('airbnb_text', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  placeholder="Preferisci prenotare tramite Airbnb?"
-                />
-              </div>
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Link Airbnb
-                  </label>
-                  <input
-                    type="url"
-                    value={formData.airbnb_link}
-                    onChange={(e) => updateField('airbnb_link', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="https://airbnb.it/h/..."
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Testo Bottone
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.airbnb_button_text}
-                    onChange={(e) => updateField('airbnb_button_text', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="Prenota su Airbnb"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Sezione Booking */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h4 className="text-lg font-medium text-gray-900">Sezione Booking</h4>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={formData.show_booking_section}
-                onChange={(e) => updateField('show_booking_section', e.target.checked)}
-                className="w-5 h-5 text-teal-600 rounded focus:ring-teal-500"
-              />
-              <span className="text-sm font-medium text-gray-700">Mostra sezione</span>
-            </label>
-          </div>
-
-          {formData.show_booking_section && (
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Testo introduttivo
-                </label>
-                <input
-                  type="text"
-                  value={formData.booking_text}
-                  onChange={(e) => updateField('booking_text', e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  placeholder="Preferisci prenotare tramite Booking?"
-                />
-              </div>
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Link Booking
-                  </label>
-                  <input
-                    type="url"
-                    value={formData.booking_link}
-                    onChange={(e) => updateField('booking_link', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="https://www.booking.com/hotel/it/..."
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Testo Bottone
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.booking_button_text}
-                    onChange={(e) => updateField('booking_button_text', e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="Prenota su Booking"
-                  />
-                </div>
-              </div>
-              {formData.booking_link.trim() === '' && (
-                <p className="text-sm text-amber-700">
-                  Inserisci il link: finché è vuoto, il pulsante Booking non compare sul sito.
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-
         {/* Actions */}
         <div className="flex justify-between items-center">
           <button
@@ -453,8 +313,6 @@ const HouseRulesManager = () => {
                 ))}
               </div>
 
-              {/* Prenotazione: Airbnb e/o Booking */}
-              <BookingOptions data={formData} />
             </div>
           </div>
         )}
