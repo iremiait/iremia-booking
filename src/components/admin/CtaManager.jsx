@@ -2,14 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Save } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
+// Impostazioni del pulsante verde WhatsApp in basso a destra
 const FIELDS = [
-  { key: 'title', label: 'Titolo', placeholder: 'Ti aspettiamo a Iremia' },
-  { key: 'description', label: 'Testo', placeholder: 'Scrivici per sapere se le date che hai in mente sono libere.' },
   { key: 'button_text', label: 'Testo del pulsante', placeholder: 'Chiedi disponibilità' },
   { key: 'whatsapp_message', label: 'Messaggio WhatsApp', placeholder: 'Ciao! Vorrei chiedere la disponibilità per un soggiorno a Iremia' },
 ];
 
-const EMPTY = { title: '', description: '', button_text: '', whatsapp_message: '' };
+const EMPTY = { button_text: '', whatsapp_message: '' };
 
 const CtaManager = () => {
   const [formData, setFormData] = useState(EMPTY);
@@ -17,19 +16,25 @@ const CtaManager = () => {
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const [contactId, setContactId] = useState(null);
+
   useEffect(() => {
     const load = async () => {
-      const { data, error } = await supabase.from('cta_section').select('*').maybeSingle();
+      // Il messaggio è lo stesso della scheda "Contatti"
+      const [cta, contact] = await Promise.all([
+        supabase.from('cta_section').select('button_text').maybeSingle(),
+        supabase.from('contact_info').select('id, whatsapp_message_ask').maybeSingle(),
+      ]);
+      const error = cta.error || contact.error;
       if (error) {
-        console.error('Errore caricamento invito:', error);
+        console.error('Errore caricamento pulsante:', error);
         setLoadFailed(true);
-        alert('❌ Errore nel caricamento. Hai eseguito l\'SQL per creare la tabella cta_section?');
-      } else if (data) {
+        alert('❌ Errore nel caricamento: ' + error.message);
+      } else {
+        setContactId(contact.data?.id ?? null);
         setFormData({
-          title: data.title || '',
-          description: data.description || '',
-          button_text: data.button_text || '',
-          whatsapp_message: data.whatsapp_message || '',
+          button_text: cta.data?.button_text || '',
+          whatsapp_message: contact.data?.whatsapp_message_ask || '',
         });
       }
       setLoading(false);
@@ -39,19 +44,26 @@ const CtaManager = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!contactId) {
+      alert('❌ Salva prima i dati nella scheda "Contatti".');
+      return;
+    }
     setSaving(true);
-    const { error } = await supabase
-      .from('cta_section')
-      .upsert({ id: 1, ...formData, updated_at: new Date().toISOString() });
+    const now = new Date().toISOString();
+    const [cta, contact] = await Promise.all([
+      supabase.from('cta_section').upsert({ id: 1, button_text: formData.button_text, updated_at: now }),
+      supabase.from('contact_info').update({ whatsapp_message_ask: formData.whatsapp_message, updated_at: now }).eq('id', contactId),
+    ]);
     setSaving(false);
-    alert(error ? '❌ Errore nel salvataggio: ' + error.message : '✅ Invito salvato con successo!');
+    const error = cta.error || contact.error;
+    alert(error ? '❌ Errore nel salvataggio: ' + error.message : '✅ Pulsante salvato con successo!');
   };
 
   if (loading) return <p className="text-gray-500 py-10 text-center">Caricamento...</p>;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <p className="text-sm text-gray-600">Se lasci un campo vuoto, il sito usa il testo mostrato in grigio.</p>
+      <p className="text-sm text-gray-600">Pulsante verde WhatsApp in basso a destra. Se lasci un campo vuoto, il sito usa il testo mostrato in grigio. Sui telefoni si vede solo l'icona.</p>
       {FIELDS.map(field => (
         <div key={field.key}>
           <label className="block text-sm font-medium text-gray-700 mb-2">{field.label}</label>
