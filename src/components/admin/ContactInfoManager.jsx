@@ -15,6 +15,8 @@ const ContactInfoManager = () => {
     phone: '+39 347 416 0611',
     whatsapp_number: '393474160611',
     whatsapp_link: 'https://wa.me/393474160611',
+    whatsapp_message_book: '',
+    whatsapp_message_ask: '',
     address_line1: 'Via per Palagano 28',
     address_line2: 'Lama Mocogno (MO)',
     address_line3: '850 m s.l.m.',
@@ -42,6 +44,8 @@ const ContactInfoManager = () => {
           phone: data.phone || '+39 347 416 0611',
           whatsapp_number: data.whatsapp_number || '393474160611',
           whatsapp_link: data.whatsapp_link || 'https://wa.me/393474160611',
+          whatsapp_message_book: data.whatsapp_message_book || '',
+          whatsapp_message_ask: data.whatsapp_message_ask || '',
           address_line1: data.address_line1 || 'Via per Palagano 28',
           address_line2: data.address_line2 || 'Lama Mocogno (MO)',
           address_line3: data.address_line3 || '850 m s.l.m.',
@@ -191,6 +195,34 @@ const ContactInfoManager = () => {
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                 placeholder="https://wa.me/393474160611"
               />
+            </div>
+
+            <div className="pt-4 border-t border-gray-200 space-y-4">
+              <p className="text-sm text-gray-600">
+                Messaggi già scritti nella chat quando l'ospite tocca un pulsante WhatsApp. Se lasci vuoto, si usa il testo di partenza.
+              </p>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Pulsante verde "Chiedi disponibilità" (in basso a destra)
+                </label>
+                <textarea
+                  value={formData.whatsapp_message_ask}
+                  onChange={(e) => updateField('whatsapp_message_ask', e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent h-20"
+                  placeholder="Ciao! Vorrei chiedere la disponibilità per un soggiorno a Iremia"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Pulsanti "Prenota" (menu e Hero)
+                </label>
+                <textarea
+                  value={formData.whatsapp_message_book}
+                  onChange={(e) => updateField('whatsapp_message_book', e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent h-20"
+                  placeholder="Ciao! Vorrei prenotare"
+                />
+              </div>
             </div>
           </div>
         </div>
