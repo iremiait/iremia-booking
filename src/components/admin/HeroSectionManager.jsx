@@ -73,7 +73,9 @@ const HeroSectionManager = () => {
 
     try {
       setSaving(true);
-      await contentService.updateHeroSection(heroData.id, editedData);
+      // I paragrafi di benvenuto hanno una scheda a parte: qui non vengono inviati
+      const { welcome_paragraph_1, welcome_paragraph_2, ...heroFields } = editedData;
+      await contentService.updateHeroSection(heroData.id, heroFields);
       setHeroData(editedData);
       setMessage('Hero section salvata con successo! ✅');
       setTimeout(() => setMessage(''), 3000);
@@ -196,41 +198,6 @@ const HeroSectionManager = () => {
         </div>
       </div>
 
-      {/* SEZIONE 3: Paragrafi Benvenuto */}
-      <div className="bg-white border border-gray-200 rounded-lg p-6">
-        <h3 className="text-lg font-bold mb-4 text-gray-900">💬 Paragrafi Benvenuto</h3>
-        
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Primo Paragrafo
-            </label>
-            <textarea
-              name="welcome_paragraph_1"
-              value={editedData.welcome_paragraph_1 || ''}
-              onChange={handleInputChange}
-              rows="4"
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
-              placeholder="Inserisci il primo paragrafo di benvenuto..."
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Secondo Paragrafo
-            </label>
-            <textarea
-              name="welcome_paragraph_2"
-              value={editedData.welcome_paragraph_2 || ''}
-              onChange={handleInputChange}
-              rows="4"
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
-              placeholder="Inserisci il secondo paragrafo di benvenuto..."
-            />
-          </div>
-        </div>
-      </div>
-
       {/* SEZIONE 4: Info Cards */}
       <div className="bg-white border border-gray-200 rounded-lg p-6">
         <div className="flex justify-between items-center mb-4">
@@ -315,11 +282,6 @@ const HeroSectionManager = () => {
               {editedData.etymology_word} — {editedData.etymology_greek}
             </p>
             <p className="text-amber-100">{editedData.etymology_translation}</p>
-          </div>
-
-          <div className="space-y-2">
-            <p className="text-sm text-gray-100">{editedData.welcome_paragraph_1}</p>
-            <p className="text-sm text-gray-100">{editedData.welcome_paragraph_2}</p>
           </div>
 
           {(editedData.info_cards || []).length > 0 && (
