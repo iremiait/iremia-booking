@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LogOut, ExternalLink } from 'lucide-react';
 import ImageManager from './ImageManager';
 import ReviewManager from './ReviewManager';
@@ -19,6 +19,7 @@ import ThemeManager from './ThemeManager';
 import ApartmentManager from './ApartmentManager';
 import FeaturesManager from './FeaturesManager';
 import ZoneManager from './ZoneManager';
+import CtaManager from './CtaManager';
 
 const PopupDashboard = ({ onLogout }) => {
   const tabs = [
@@ -29,6 +30,7 @@ const PopupDashboard = ({ onLogout }) => {
     { id: 'apartment', label: 'Appartamento', icon: '🏠', component: ApartmentManager },
     { id: 'features', label: 'Cosa troverai', icon: '✨', component: FeaturesManager },
     { id: 'zone', label: 'La Zona', icon: '🗺️', component: ZoneManager },
+    { id: 'cta', label: 'Invito a prenotare', icon: '📲', component: CtaManager },
     { id: 'about', label: 'Chi Siamo', icon: 'ℹ️', component: AboutManager },
     { id: 'houseRules', label: 'Regole Casa', icon: '📋', component: HouseRulesManager },
     { id: 'booking', label: 'Prenota', icon: '🔗', component: BookingManager },
@@ -44,6 +46,25 @@ const PopupDashboard = ({ onLogout }) => {
   ];
 
   const [activeTab, setActiveTab] = useState(tabs[0].id);
+  const [toasts, setToasts] = useState([]);
+
+  // Notifiche discrete: mentre la dashboard è aperta, i messaggi che prima comparivano come finestra
+  // del browser (✅ salvato, ❌ errore) diventano piccole notifiche in alto a destra.
+  // Alla chiusura della dashboard il comportamento originale viene ripristinato.
+  useEffect(() => {
+    const originalAlert = window.alert;
+    window.alert = (message) => {
+      const raw = String(message ?? '').trim();
+      const type = raw.startsWith('❌') ? 'error' : raw.startsWith('✅') ? 'success' : 'info';
+      const text = raw.replace(/^[✅❌]\s*/, '');
+      const id = Date.now() + Math.random();
+      setToasts((prev) => [...prev, { id, text, type }]);
+      setTimeout(() => setToasts((prev) => prev.filter((t) => t.id !== id)), type === 'error' ? 7000 : 3500);
+    };
+    return () => { window.alert = originalAlert; };
+  }, []);
+
+  const dismissToast = (id) => setToasts((prev) => prev.filter((t) => t.id !== id));
 
   const activeTabData = tabs.find(tab => tab.id === activeTab);
   const ActiveComponent = activeTabData?.component;
@@ -122,6 +143,44 @@ const PopupDashboard = ({ onLogout }) => {
           <p>© {new Date().getFullYear()} Iremia Dashboard</p>
         </div>
       </div>
+
+      {/* Notifiche */}
+      <div
+        aria-live="polite"
+        className="fixed top-4 right-4 z-50 flex flex-col gap-2 w-[calc(100%-2rem)] sm:w-96 pointer-events-none"
+      >
+        {toasts.map((toast) => {
+          const styles = {
+            success: { bg: '#ecfdf5', border: '#6ee7b7', text: '#065f46', icon: '✅' },
+            error: { bg: '#fef2f2', border: '#fca5a5', text: '#991b1b', icon: '❌' },
+            info: { bg: '#eff6ff', border: '#93c5fd', text: '#1e40af', icon: 'ℹ️' },
+          }[toast.type];
+          return (
+            <div
+              key={toast.id}
+              role={toast.type === 'error' ? 'alert' : 'status'}
+              onClick={() => dismissToast(toast.id)}
+              className="pointer-events-auto flex items-start gap-3 rounded-lg px-4 py-3 shadow-lg cursor-pointer"
+              style={{
+                backgroundColor: styles.bg,
+                border: `1px solid ${styles.border}`,
+                color: styles.text,
+                animation: 'toastIn 0.25s ease-out',
+              }}
+            >
+              <span className="text-lg leading-none mt-0.5">{styles.icon}</span>
+              <p className="flex-1 text-sm font-medium break-words">{toast.text}</p>
+              <span className="text-xs opacity-60 mt-0.5">✕</span>
+            </div>
+          );
+        })}
+      </div>
+      <style>{`
+        @keyframes toastIn {
+          from { opacity: 0; transform: translateY(-8px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
     </div>
   );
 };
