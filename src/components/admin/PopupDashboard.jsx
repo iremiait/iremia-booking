@@ -13,6 +13,7 @@ import HouseRulesManager from './HouseRulesManager';
 import BookingManager from './BookingManager';
 import ContactInfoManager from './ContactInfoManager';
 import HeroSectionManager from './HeroSectionManager';
+import WelcomeManager from './WelcomeManager';
 import PopupManager from './PopupManager';
 import ThemeManager from './ThemeManager';
 import ApartmentManager from './ApartmentManager';
@@ -24,6 +25,7 @@ const PopupDashboard = ({ onLogout }) => {
     { id: 'images', label: 'Immagini', icon: '🖼️', component: ImageManager },
     { id: 'reviews', label: 'Recensioni', icon: '⭐', component: ReviewManager },
     { id: 'hero', label: 'Hero Section', icon: '🎯', component: HeroSectionManager },
+    { id: 'welcome', label: 'Benvenuto', icon: '💬', component: WelcomeManager },
     { id: 'apartment', label: 'Appartamento', icon: '🏠', component: ApartmentManager },
     { id: 'features', label: 'Cosa troverai', icon: '✨', component: FeaturesManager },
     { id: 'zone', label: 'La Zona', icon: '🗺️', component: ZoneManager },
