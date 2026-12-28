@@ -37,8 +37,6 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
     etymology_word: 'Iremía',
     etymology_greek: 'ηρεμία',
     etymology_translation: 'calma · serenità · tranquillità',
-    welcome_paragraph_1: 'Immersa tra i boschi dell\'Appennino modenese, a 850 metri di altitudine, Iremia è la tua casetta di montagna dove ritrovare tranquillità e connessione con la natura.',
-    welcome_paragraph_2: 'Perfetta per coppie o piccole famiglie, offre tutto ciò che serve per un soggiorno autentico: spazi accoglienti, una vista meravigliosa e la pace che solo la montagna sa regalare.',
     info_cards: [
       { icon: '🏠', value: '55 m²', label: 'Appartamento' },
       { icon: '🌲', value: '850 m', label: 'Altitudine' },
@@ -147,22 +145,6 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      {/* Testo di benvenuto: sotto la foto, così la foto resta protagonista */}
-      {(data.welcome_paragraph_1 || data.welcome_paragraph_2) && (
-        <div className="max-w-3xl mx-auto px-6 text-center mt-10 space-y-4">
-          {data.welcome_paragraph_1 && (
-            <p className="text-lg leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
-              {data.welcome_paragraph_1}
-            </p>
-          )}
-          {data.welcome_paragraph_2 && (
-            <p className="text-lg leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
-              {data.welcome_paragraph_2}
-            </p>
-          )}
         </div>
       )}
     </section>
