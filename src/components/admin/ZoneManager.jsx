@@ -13,8 +13,6 @@ const ZoneManager = () => {
     title: 'La Zona',
     description: '',
     cards: [],
-    cta_text: 'Prenota il tuo soggiorno',
-    cta_whatsapp_message: 'Ciao!%20Vorrei%20prenotare%20un%20soggiorno%20a%20Iremia',
     google_reviews_link: 'https://maps.app.goo.gl/oZV9f4zYBXhmq1fr9',
     google_reviews_text: 'Vedi tutte le recensioni su Google',
   });
@@ -35,8 +33,6 @@ const ZoneManager = () => {
           title: data.title || 'La Zona',
           description: data.description || '',
           cards: data.cards || [],
-          cta_text: data.cta_text || 'Prenota il tuo soggiorno',
-          cta_whatsapp_message: data.cta_whatsapp_message || 'Ciao!%20Vorrei%20prenotare%20un%20soggiorno%20a%20Iremia',
           google_reviews_link: data.google_reviews_link || 'https://maps.app.goo.gl/oZV9f4zYBXhmq1fr9',
           google_reviews_text: data.google_reviews_text || 'Vedi tutte le recensioni su Google',
         });
@@ -106,7 +102,7 @@ const ZoneManager = () => {
       <div>
         <h3 className="text-2xl font-light text-gray-900 mb-2">Gestione "La Zona"</h3>
         <p className="text-sm text-gray-600">
-          Modifica la descrizione del territorio, le card informative e i link di prenotazione/recensioni.
+          Modifica la descrizione del territorio, le card informative e il link alle recensioni.
         </p>
       </div>
 
@@ -258,41 +254,6 @@ const ZoneManager = () => {
           </div>
         </div>
 
-        {/* CTA Prenotazione */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-4">
-          <h4 className="text-lg font-medium text-gray-900">Pulsante Prenotazione</h4>
-          <p className="text-sm text-gray-500">
-            Appare sotto le recensioni come call-to-action principale verso WhatsApp.
-          </p>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Testo Pulsante</label>
-            <input
-              type="text"
-              value={formData.cta_text}
-              onChange={e => updateField('cta_text', e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              placeholder="Prenota il tuo soggiorno"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Messaggio WhatsApp pre-compilato (URL encoded)
-            </label>
-            <input
-              type="text"
-              value={formData.cta_whatsapp_message}
-              onChange={e => updateField('cta_whatsapp_message', e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 font-mono text-sm focus:border-transparent"
-              placeholder="Ciao!%20Vorrei%20prenotare..."
-            />
-            <p className="text-xs text-gray-400 mt-1">
-              Usa %20 per gli spazi. Es: <code>Ciao!%20Vorrei%20prenotare</code>
-            </p>
-          </div>
-        </div>
-
         {/* Link Recensioni Google */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 space-y-4">
           <h4 className="text-lg font-medium text-gray-900">Link Recensioni Google</h4>
@@ -376,11 +337,6 @@ const ZoneManager = () => {
             </div>
 
             <div className="mt-6 text-center space-y-3">
-              <div>
-                <span className="inline-block bg-teal-600 text-white px-8 py-3 rounded-lg text-sm font-medium shadow-md">
-                  {formData.cta_text || 'Prenota'}
-                </span>
-              </div>
               <div>
                 <span className="text-teal-600 text-sm font-medium underline cursor-pointer">
                   {formData.google_reviews_text || 'Vedi le recensioni su Google'}
