@@ -11,7 +11,6 @@ const LinkEsterno = ({ href, className, style, onMouseEnter, onMouseLeave, child
 
 const Reviews = ({ reviews, loading }) => {
   const [zoneData, setZoneData] = useState(null);
-  const [contactData, setContactData] = useState(null);
 
   useEffect(() => {
     loadData();
@@ -19,20 +18,12 @@ const Reviews = ({ reviews, loading }) => {
 
   const loadData = async () => {
     try {
-      const [zone, contact] = await Promise.all([
-        contentService.getZone(),
-        contentService.getContactInfo(),
-      ]);
-      setZoneData(zone);
-      setContactData(contact);
+      setZoneData(await contentService.getZone());
     } catch (error) {
       console.error('Errore caricamento dati zona:', error);
     }
   };
 
-  const ctaText = zoneData?.cta_text || 'Prenota il tuo soggiorno';
-  const ctaWhatsappMessage = zoneData?.cta_whatsapp_message || 'Ciao!%20Vorrei%20prenotare%20un%20soggiorno%20a%20Iremia';
-  const whatsappNumber = contactData?.whatsapp_number || '393474160611';
   const googleReviewsLink = zoneData?.google_reviews_link || 'https://maps.app.goo.gl/oZV9f4zYBXhmq1fr9';
   const googleReviewsText = zoneData?.google_reviews_text || 'Vedi tutte le recensioni su Google';
 
@@ -108,21 +99,6 @@ const Reviews = ({ reviews, loading }) => {
         </div>
       </div>
 
-      {/* CTA */}
-      <div className="mt-12 text-center">
-        <LinkEsterno
-          href={`https://wa.me/${whatsappNumber}?text=${ctaWhatsappMessage}`}
-          className="inline-block text-white px-8 py-4 rounded-lg text-lg font-medium transition-all shadow-md hover:shadow-lg hover:scale-105"
-          style={{ backgroundColor: 'var(--color-primary)' }}
-          onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--color-primary-dark)'}
-          onMouseLeave={e => e.currentTarget.style.backgroundColor = 'var(--color-primary)'}
-        >
-          {ctaText}
-        </LinkEsterno>
-        <p className="text-sm mt-4" style={{ color: 'var(--color-text-muted)' }}>
-          Sempre a vostra disposizione
-        </p>
-      </div>
     </>
   );
 };
