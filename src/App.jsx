@@ -16,6 +16,7 @@ import { SnowFall, SnowDrifts } from './components/Snow';
 import BookingSection from './components/BookingSection';
 import Features from './components/Features';
 import Welcome from './components/Welcome';
+import CallToAction from './components/CallToAction';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import { supabase } from './lib/supabase';
@@ -27,11 +28,11 @@ import { buildMenuLinks } from './lib/menuConfig';
 // Ordine di base delle sezioni (usato se manca una riga nella tabella section_visibility)
 const DEFAULT_ORDER = [
   'hero', 'welcome', 'apartment', 'features', 'house_rules', 'booking', 'about', 'activities',
-  'restaurants', 'poi', 'faqs', 'gallery', 'reviews', 'zone', 'contact',
+  'restaurants', 'poi', 'faqs', 'gallery', 'reviews', 'cta', 'zone', 'contact',
 ];
 
 // Sezioni sempre mostrate finché non vengono nascoste esplicitamente dalla dashboard
-const ALWAYS_PRESENT = ['hero', 'welcome', 'apartment', 'features', 'house_rules', 'booking', 'gallery', 'reviews', 'zone', 'contact'];
+const ALWAYS_PRESENT = ['hero', 'welcome', 'apartment', 'features', 'house_rules', 'booking', 'gallery', 'reviews', 'cta', 'zone', 'contact'];
 
 // Costruisce l'elenco delle sezioni visibili, nell'ordine scelto in Visibilità & Ordine
 const buildSectionList = (rows) => {
@@ -76,6 +77,13 @@ const writeCache = (key, value) => {
   try { if (value) localStorage.setItem(key, value); } catch (e) { /* niente */ }
 };
 
+// Link WhatsApp con messaggio già scritto
+const DEFAULT_WA_BASE = 'https://wa.me/393474160611';
+const DEFAULT_WA_BOOK = 'Ciao! Vorrei prenotare';
+const DEFAULT_WA_ASK = 'Ciao! Vorrei chiedere la disponibilità per un soggiorno a Iremia';
+const buildWhatsappLink = (base, message) =>
+  `${base}${base.includes('?') ? '&' : '?'}text=${encodeURIComponent(message)}`;
+
 // Logo dell'header: si mostra solo quando è caricato, con una dissolvenza, senza salti di dimensione
 const HeaderLogo = ({ src }) => {
   const [loaded, setLoaded] = useState(false);
@@ -118,11 +126,14 @@ function App() {
     const timer = setTimeout(() => setVeilTimedOut(true), 3000);
     return () => clearTimeout(timer);
   }, []);
-  const [whatsappLink, setWhatsappLink] = useState('https://wa.me/393474160611?text=Ciao!%20Vorrei%20prenotare');
+  const [whatsappBase, setWhatsappBase] = useState(DEFAULT_WA_BASE);
+  const [whatsappMessages, setWhatsappMessages] = useState({ book: '', ask: '' });
   const [showWhatsapp, setShowWhatsapp] = useState(false);
 
   // Menu: ordine, nomi e voci attive si gestiscono in dashboard (scheda "Menu").
   // Una voce compare solo se la sua sezione è visibile in Visibilità.
+  const whatsappLink = buildWhatsappLink(whatsappBase, whatsappMessages.book || DEFAULT_WA_BOOK);
+  const whatsappAskLink = buildWhatsappLink(whatsappBase, whatsappMessages.ask || DEFAULT_WA_ASK);
   const visibleSections = buildSectionList(sectionRows);
   const snowRow = sectionRows.find(r => r.section_name === 'snow');
   const showSnow = sectionsReady && (snowRow ? snowRow.is_visible !== false : true);
@@ -160,9 +171,11 @@ function App() {
           writeCache('iremia_theme_vars', JSON.stringify(vars));
         }
 
-        if (contactData?.whatsapp_link) {
-          setWhatsappLink(contactData.whatsapp_link + '?text=Ciao!%20Vorrei%20prenotare');
-        }
+        if (contactData?.whatsapp_link) setWhatsappBase(contactData.whatsapp_link);
+        setWhatsappMessages({
+          book: (contactData?.whatsapp_message_book || '').trim(),
+          ask: (contactData?.whatsapp_message_ask || '').trim(),
+        });
 
         if (imagesData) {
           if (imagesData.hero_url) {
@@ -220,6 +233,7 @@ function App() {
       case 'faqs': return <FAQs />;
       case 'gallery': return <Gallery galleryImages={galleryImages} />;
       case 'reviews': return <Reviews reviews={reviews} loading={reviewsLoading} />;
+      case 'cta': return <CallToAction />;
       case 'zone': return <Zone />;
       case 'contact': return <Contact />;
       default: return null;
@@ -337,7 +351,7 @@ function App() {
       <Footer logoImage={logoImage} navLinks={navLinks} />
 
       <a
-        href={whatsappLink}
+        href={whatsappAskLink}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Contattaci su WhatsApp"
