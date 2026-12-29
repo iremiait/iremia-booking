@@ -4,6 +4,7 @@ import { contentService } from '../lib/contentService';
 const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
   const [heroData, setHeroData] = useState(null);
   const [imgReady, setImgReady] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const fetchHeroData = async () => {
@@ -12,6 +13,8 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
         setHeroData(data);
       } catch (error) {
         console.error('Errore caricamento hero data:', error);
+      } finally {
+        setLoaded(true);
       }
     };
     fetchHeroData();
@@ -32,8 +35,8 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
   }, [heroImage]);
 
   const defaultHeroData = {
-    main_title: 'Qui il tempo rallenta',
-    subtitle: 'a Lama Mocogno',
+    main_title: 'Iremia',
+    subtitle: "Dormire a Lama Mocogno, nell'Appennino modenese",
     etymology_word: 'Iremía',
     etymology_greek: 'ηρεμία',
     etymology_translation: 'calma · serenità · tranquillità',
@@ -44,7 +47,10 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
     ]
   };
 
-  const data = heroData || defaultHeroData;
+  // Finché i testi non sono arrivati lo spazio resta vuoto, così non si vede un testo diverso per un attimo
+  const data = heroData || (loaded
+    ? defaultHeroData
+    : { ...defaultHeroData, main_title: '\u00a0', subtitle: '\u00a0', info_cards: [] });
   const isExternalBooking = /^https?:/i.test(bookingLink);
   const hasCards = data.info_cards && data.info_cards.length > 0;
 
@@ -85,6 +91,7 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
           </p>
 
           <h1
+            key={loaded ? 'titolo' : 'titolo-attesa'}
             className="hero-fade text-4xl sm:text-5xl md:text-7xl font-light tracking-tight leading-tight mb-3"
             style={{ animationDelay: '0.15s', textShadow: '0 2px 4px rgba(0,0,0,0.40), 0 4px 24px rgba(0,0,0,0.45)' }}
           >
@@ -92,6 +99,7 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
           </h1>
 
           <p
+            key={loaded ? 'sottotitolo' : 'sottotitolo-attesa'}
             className="hero-fade text-xl md:text-3xl mb-8"
             style={{ animationDelay: '0.3s', color: '#ffffff', textShadow: '0 2px 4px rgba(0,0,0,0.40), 0 3px 16px rgba(0,0,0,0.45)' }}
           >
