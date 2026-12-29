@@ -52,55 +52,6 @@ export const popupService = {
       .delete()
       .eq('id', id)
     if (error) throw error
-  },
-
-  async getPopupStats(popupId, days = 30) {
-    const { data, error } = await supabase
-      .from('popup_stats')
-      .select('*')
-      .eq('popup_id', popupId)
-      .order('date', { ascending: false })
-      .limit(days)
-    if (error) return []
-    return data
-  },
-
-  async incrementViews(popupId) {
-    const today = new Date().toISOString().split('T')[0]
-    const { data: existing } = await supabase
-      .from('popup_stats')
-      .select('*')
-      .eq('popup_id', popupId)
-      .eq('date', today)
-      .single()
-
-    if (existing) {
-      await supabase
-        .from('popup_stats')
-        .update({ views: existing.views + 1 })
-        .eq('id', existing.id)
-    } else {
-      await supabase
-        .from('popup_stats')
-        .insert({ popup_id: popupId, date: today, views: 1, clicks: 0 })
-    }
-  },
-
-  async incrementClicks(popupId) {
-    const today = new Date().toISOString().split('T')[0]
-    const { data: existing } = await supabase
-      .from('popup_stats')
-      .select('*')
-      .eq('popup_id', popupId)
-      .eq('date', today)
-      .single()
-
-    if (existing) {
-      await supabase
-        .from('popup_stats')
-        .update({ clicks: existing.clicks + 1 })
-        .eq('id', existing.id)
-    }
   }
 }
 
