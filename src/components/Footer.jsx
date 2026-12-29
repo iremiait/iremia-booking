@@ -94,7 +94,8 @@ const Footer = ({ logoImage, navLinks = [] }) => {
         <div className="hidden md:flex justify-end mt-4">
           <a
             href="/admin"
-            rel="nofollow"
+            target="_blank"
+            rel="nofollow noopener"
             aria-label="Area riservata"
             title="Area riservata"
             className="opacity-25 hover:opacity-80 transition-opacity"
