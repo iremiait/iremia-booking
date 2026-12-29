@@ -23,7 +23,6 @@ const Popup = () => {
       setTimeout(() => {
         setPopupData(popup);
         setIsVisible(true);
-        popupService.incrementViews(popup.id);
         localStorage.setItem('iremia_popup_last_shown', Date.now().toString());
       }, (popup.delay_seconds || 3) * 1000);
     };
@@ -34,7 +33,6 @@ const Popup = () => {
   const handleClose = () => setIsVisible(false);
 
   const handleClick = () => {
-    if (popupData?.id) popupService.incrementClicks(popupData.id);
     if (popupData?.button_link) window.open(popupData.button_link, '_blank');
     handleClose();
   };
