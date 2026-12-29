@@ -82,14 +82,6 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
 
         {/* Contenuto */}
         <div className="relative z-10 h-full flex flex-col items-center justify-center text-center text-white px-6 pb-16 md:pb-20">
-          {/* Etimologia: riga sottile sopra il titolo */}
-          <p
-            className="hero-fade inline-block backdrop-blur-sm rounded-full px-4 py-1.5 mb-5 text-xs md:text-sm tracking-wide"
-            style={{ backgroundColor: 'rgba(0,0,0,0.38)', color: 'rgba(255,255,255,0.95)' }}
-          >
-            Dal greco antico · <span className="italic font-serif">{data.etymology_word} — {data.etymology_greek}</span> · {data.etymology_translation}
-          </p>
-
           <h1
             key={loaded ? 'titolo' : 'titolo-attesa'}
             className="hero-fade text-4xl sm:text-5xl md:text-7xl font-light tracking-tight leading-tight mb-3"
@@ -100,10 +92,18 @@ const Hero = ({ heroImage, bookingLink = '#contatti' }) => {
 
           <p
             key={loaded ? 'sottotitolo' : 'sottotitolo-attesa'}
-            className="hero-fade text-xl md:text-3xl mb-8"
+            className="hero-fade text-xl md:text-3xl mb-5"
             style={{ animationDelay: '0.3s', color: '#ffffff', textShadow: '0 2px 4px rgba(0,0,0,0.40), 0 3px 16px rgba(0,0,0,0.45)' }}
           >
             {data.subtitle}
+          </p>
+
+          {/* Etimologia: riga sottile sotto il sottotitolo */}
+          <p
+            className="hero-fade inline-block backdrop-blur-sm rounded-full px-4 py-1.5 mb-8 text-xs md:text-sm tracking-wide"
+            style={{ animationDelay: '0.35s', backgroundColor: 'rgba(0,0,0,0.38)', color: 'rgba(255,255,255,0.95)' }}
+          >
+            Dal greco antico · <span className="italic font-serif">{data.etymology_word} — {data.etymology_greek}</span> · {data.etymology_translation}
           </p>
 
           {/* Pulsanti */}
