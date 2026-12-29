@@ -315,8 +315,8 @@ const Contact = () => {
             <div className="flex items-start gap-4">
               <div className="text-3xl">📧</div>
               <div className="min-w-0">
-                <div className="text-lg font-medium mb-0.5" style={{ color: 'var(--color-text-primary)' }}>Email</div>
-                <a href={`mailto:${email}`} style={{ color: 'var(--color-primary)' }} className="text-lg break-words hover:opacity-75 transition">
+                <div className="text-xl font-medium mb-0.5" style={{ color: 'var(--color-text-primary)' }}>Email</div>
+                <a href={`mailto:${email}`} style={{ color: 'var(--color-primary)' }} className="text-xl break-words hover:opacity-75 transition">
                   {email}
                 </a>
               </div>
@@ -325,13 +325,13 @@ const Contact = () => {
             <div className="flex items-start gap-4">
               <div className="text-3xl">📞</div>
               <div className="min-w-0">
-                <div className="text-lg font-medium mb-0.5" style={{ color: 'var(--color-text-primary)' }}>Telefono / WhatsApp</div>
-                <a href={`tel:${phone}`} style={{ color: 'var(--color-primary)' }} className="text-lg hover:opacity-75 transition block">
+                <div className="text-xl font-medium mb-0.5" style={{ color: 'var(--color-text-primary)' }}>Telefono / WhatsApp</div>
+                <a href={`tel:${phone}`} style={{ color: 'var(--color-primary)' }} className="text-xl hover:opacity-75 transition block">
                   {phone}
                 </a>
                 <a href={whatsappLink} target="_blank" rel="noopener noreferrer"
                   style={{ color: 'var(--color-primary)' }}
-                  className="text-base font-medium hover:opacity-75 transition inline-flex items-center gap-1 mt-1.5">
+                  className="text-lg font-medium hover:opacity-75 transition inline-flex items-center gap-1 mt-1.5">
                   💬 Scrivici su WhatsApp
                 </a>
               </div>
@@ -340,8 +340,8 @@ const Contact = () => {
             <div className="flex items-start gap-4">
               <div className="text-3xl">📍</div>
               <div className="min-w-0">
-                <div className="text-lg font-medium mb-0.5" style={{ color: 'var(--color-text-primary)' }}>Dove siamo</div>
-                <div className="text-base leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
+                <div className="text-xl font-medium mb-0.5" style={{ color: 'var(--color-text-primary)' }}>Dove siamo</div>
+                <div className="text-lg leading-relaxed" style={{ color: 'var(--color-text-secondary)' }}>
                   {addressLine1}<br />
                   {addressLine2}<br />
                   {addressLine3}
