@@ -45,17 +45,18 @@ const Popup = () => {
   return (
     <>
       <div
-        className="fixed inset-0 flex items-start justify-center p-4"
+        className="fixed inset-0 flex items-start justify-center p-4 overflow-y-auto"
         style={{
           zIndex: 60,
           paddingTop: 'calc(var(--header-height, 80px) + 1.5rem)',
+          paddingBottom: '16vh',
           backgroundColor: 'rgba(0,0,0,0.5)',
           animation: 'fadeIn 0.3s ease-out',
         }}
         onClick={handleClose}
       >
         <div
-          className="relative overflow-hidden w-full"
+          className="relative overflow-hidden w-full my-auto flex-shrink-0"
           style={{
             maxWidth: '420px',
             backgroundColor: popupData.bg_color || 'var(--color-primary)',
