@@ -81,12 +81,25 @@ const PopupDashboard = ({ onLogout }) => {
     <div className="min-h-screen bg-gray-100 p-6">
       <div className="max-w-7xl mx-auto">
 
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-4xl font-bold text-gray-900 mb-2">📊 Dashboard Admin</h1>
             <p className="text-gray-600">Gestisci tutti i contenuti del sito Iremia</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab('calendar')}
+              aria-pressed={activeTab === 'calendar'}
+              className={`flex items-center gap-2 px-5 py-2 border rounded-lg transition shadow-sm font-medium ${
+                activeTab === 'calendar'
+                  ? 'bg-amber-700 border-amber-700 text-white'
+                  : 'bg-white border-gray-200 text-gray-700 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200'
+              }`}
+            >
+              <span>📅</span>
+              Calendario
+            </button>
             <a
               href="/"
               target="_blank"
@@ -108,7 +121,7 @@ const PopupDashboard = ({ onLogout }) => {
 
         <div className="bg-white rounded-lg shadow-lg mb-6 overflow-x-auto">
           <div className="flex gap-2 p-4 min-w-min">
-            {tabs.map(tab => (
+            {tabs.filter(tab => tab.id !== 'calendar').map(tab => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
