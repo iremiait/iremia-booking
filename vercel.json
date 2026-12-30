@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/calendario/:token",
+      "destination": "/api/calendar-export?token=:token"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
