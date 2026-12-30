@@ -8,7 +8,7 @@ const SYNC_EVERY = 15 * 60 * 1000;
 
 const CalendarManager = () => {
   const now = new Date();
-  const today = iso(now.getFullYear(), now.getMonth(), now.getDate());
+  const minDay = iso(now.getFullYear(), now.getMonth(), now.getDate() - 15); // modificabili fino a 15 giorni fa
   const [month, setMonth] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const [blocks, setBlocks] = useState(new Set());
   const [settings, setSettings] = useState(null);
@@ -93,7 +93,9 @@ const CalendarManager = () => {
     return () => clearInterval(timer);
   }, [ready]);
 
-  const setDays = async (days, block) => {
+  const setDays = async (requested, block) => {
+    const days = requested.filter(day => day >= minDay);
+    if (!days.length) return alert('❌ Puoi modificare solo gli ultimi 15 giorni e le date future');
     const { error } = block
       ? await supabase.from('calendar_blocks').upsert(days.map(day => ({ day })))
       : await supabase.from('calendar_blocks').delete().in('day', days);
@@ -127,7 +129,7 @@ const CalendarManager = () => {
   // 20 mesi: i 3 passati, quello in corso e i 16 successivi
   const months = Array.from({ length: 20 }, (_, i) => new Date(Date.UTC(now.getFullYear(), now.getMonth() + i - 3, 1)));
   const selectMonth = () => {
-    const days = daysBetween(iso(month.y, month.m, 1), iso(month.y, month.m + 1, 0)).filter(day => day >= today);
+    const days = daysBetween(iso(month.y, month.m, 1), iso(month.y, month.m + 1, 0)).filter(day => day >= minDay);
     setSelected(days);
     setAnchor(days[0] || null);
   };
@@ -150,7 +152,7 @@ const CalendarManager = () => {
             const active = d.getUTCFullYear() === month.y && d.getUTCMonth() === month.m;
             return (
               <button key={d.toISOString()} type="button" onClick={() => setMonth({ y: d.getUTCFullYear(), m: d.getUTCMonth() })}
-                className={`px-1 py-1.5 whitespace-nowrap rounded-lg text-sm capitalize ${active ? 'bg-amber-700 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
+                className={`px-1 py-1.5 whitespace-nowrap rounded-lg text-sm capitalize ${active ? 'bg-amber-700 text-white' : iso(d.getUTCFullYear(), d.getUTCMonth() + 1, 0) < minDay ? 'bg-gray-50 text-gray-400 hover:bg-gray-100' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
                 {d.toLocaleDateString('it-IT', { month: 'short', year: '2-digit', timeZone: 'UTC' })}
               </button>
             );
@@ -169,11 +171,11 @@ const CalendarManager = () => {
             const airbnb = external.airbnb?.days?.includes(day);
             const booking = external.booking?.days?.includes(day);
             const mine = blocks.has(day);
-            const color = airbnb ? 'bg-rose-500 text-white' : booking ? 'bg-blue-600 text-white'
+            const color = day < minDay ? (mine || airbnb || booking ? 'bg-gray-400 text-white' : 'bg-gray-100 text-gray-400') : airbnb ? 'bg-rose-500 text-white' : booking ? 'bg-blue-600 text-white'
               : mine ? 'bg-gray-700 text-white' : 'bg-green-50 text-gray-800 hover:bg-green-100';
             return (
-              <button key={day} type="button" disabled={day < today} onClick={e => selectDay(e, day)} aria-pressed={selected.includes(day)}
-                className={`h-14 md:h-20 rounded-lg md:text-lg font-medium ${color} ${selected.includes(day) ? 'ring-4 ring-inset ring-amber-400' : ''} disabled:opacity-30`}>
+              <button key={day} type="button" disabled={day < minDay} onClick={e => selectDay(e, day)} aria-pressed={selected.includes(day)}
+                className={`h-14 md:h-20 rounded-lg md:text-lg font-medium ${color} ${selected.includes(day) ? 'ring-4 ring-inset ring-amber-400' : ''} disabled:cursor-not-allowed`}>
                 {i + 1}
                 {(airbnb || booking) && <span className="block text-xs leading-none mt-1">{airbnb && booking ? 'A+B' : airbnb ? 'Airbnb' : 'Booking'}{mine ? ' •' : ''}</span>}
               </button>
@@ -181,7 +183,7 @@ const CalendarManager = () => {
           })}
         </div>
         <div className="text-center mt-3">
-          <button type="button" onClick={selectMonth} className="px-4 py-2 border rounded-lg text-sm hover:bg-gray-50">Seleziona tutto il mese</button>
+          <button type="button" onClick={selectMonth} disabled={iso(month.y, month.m + 1, 0) < minDay} className="disabled:opacity-40 px-4 py-2 border rounded-lg text-sm hover:bg-gray-50">Seleziona tutto il mese</button>
         </div>
         {selected.length > 0 && (
           <div className="sticky bottom-2 mt-3 flex flex-wrap items-center gap-2 p-3 bg-amber-50 border border-amber-300 rounded-lg shadow">
@@ -199,8 +201,8 @@ const CalendarManager = () => {
       </div>
 
       <div className="flex flex-wrap items-end gap-2">
-        <label className="text-sm">Dal<br /><input type="date" min={today} value={range.from} onChange={e => setRange({ ...range, from: e.target.value })} className={input} /></label>
-        <label className="text-sm">All'ultima notte<br /><input type="date" min={today} value={range.to} onChange={e => setRange({ ...range, to: e.target.value })} className={input} /></label>
+        <label className="text-sm">Dal<br /><input type="date" min={minDay} value={range.from} onChange={e => setRange({ ...range, from: e.target.value })} className={input} /></label>
+        <label className="text-sm">All'ultima notte<br /><input type="date" min={minDay} value={range.to} onChange={e => setRange({ ...range, to: e.target.value })} className={input} /></label>
         <button type="button" onClick={() => applyRange(true)} className="px-4 py-2 bg-gray-700 text-white rounded-lg">Blocca</button>
         <button type="button" onClick={() => applyRange(false)} className="px-4 py-2 border rounded-lg">Libera</button>
       </div>
