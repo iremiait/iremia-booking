@@ -20,6 +20,7 @@ import ApartmentManager from './ApartmentManager';
 import FeaturesManager from './FeaturesManager';
 import ZoneManager from './ZoneManager';
 import CtaManager from './CtaManager';
+import CalendarManager from './CalendarManager';
 
 const PopupDashboard = ({ onLogout }) => {
   const tabs = [
@@ -34,6 +35,7 @@ const PopupDashboard = ({ onLogout }) => {
     { id: 'about', label: 'Chi Siamo', icon: 'ℹ️', component: AboutManager },
     { id: 'houseRules', label: 'Regole Casa', icon: '📋', component: HouseRulesManager },
     { id: 'booking', label: 'Prenota', icon: '🔗', component: BookingManager },
+    { id: 'calendar', label: 'Calendario', icon: '📅', component: CalendarManager },
     { id: 'contact', label: 'Contatti', icon: '📧', component: ContactInfoManager },
     { id: 'activities', label: 'Attività', icon: '🎿', component: ActivityManager },
     { id: 'restaurants', label: 'Ristoranti', icon: '🍽️', component: RestaurantManager },
