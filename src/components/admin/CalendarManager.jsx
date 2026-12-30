@@ -4,6 +4,8 @@ import { supabase } from '../../lib/supabase';
 
 const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
 
+const SYNC_EVERY = 15 * 60 * 1000;
+
 const CalendarManager = () => {
   const now = new Date();
   const today = iso(now.getFullYear(), now.getMonth(), now.getDate());
@@ -41,6 +43,8 @@ const CalendarManager = () => {
 
   const clearSelection = () => { setSelected([]); setAnchor(null); };
 
+  const [lastSync, setLastSync] = useState(null);
+
   const sync = async () => {
     setSyncing(true);
     try {
@@ -49,7 +53,15 @@ const CalendarManager = () => {
         headers: { Authorization: `Bearer ${session?.access_token}` },
       });
       if (!response.ok) throw new Error(`Risposta ${response.status}`);
-      setExternal(await response.json());
+      const result = await response.json();
+      // Se un portale non risponde, restano le sue ultime date lette: non devono risultare libere
+      setExternal(previous => {
+        Object.keys(result).forEach(name => {
+          if (result[name].error) result[name] = { ...result[name], days: previous[name]?.days };
+        });
+        return result;
+      });
+      if (!Object.values(result).some(r => r.error)) setLastSync(new Date());
     } catch (error) {
       alert('❌ Sincronizzazione non riuscita: ' + error.message);
     }
@@ -72,6 +84,14 @@ const CalendarManager = () => {
     };
     load();
   }, []);
+
+  // Aggiornamento automatico ogni 15 minuti
+  const ready = Boolean(settings);
+  useEffect(() => {
+    if (!ready) return undefined;
+    const timer = setInterval(sync, SYNC_EVERY);
+    return () => clearInterval(timer);
+  }, [ready]);
 
   const setDays = async (days, block) => {
     const { error } = block
@@ -197,6 +217,13 @@ const CalendarManager = () => {
           <button type="button" onClick={saveLinks} className="px-4 py-2 bg-teal-600 text-white rounded-lg flex items-center gap-2"><Save size={16} />Salva link</button>
           <button type="button" onClick={sync} disabled={syncing} className="px-4 py-2 border rounded-lg flex items-center gap-2 disabled:opacity-50"><RefreshCw size={16} />{syncing ? 'Sincronizzo...' : 'Sincronizza'}</button>
         </div>
+        <p className="text-sm text-gray-600">
+          {lastSync
+            ? `Ultima sincronizzazione alle ${lastSync.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' })} del ${lastSync.toLocaleDateString('it-IT', { timeZone: 'Europe/Rome' })}`
+            : 'Non ancora sincronizzato'}
+          {Object.values(external).some(r => r.error) && <span className="text-red-600"> · ultimo tentativo non riuscito</span>}
+          . Aggiornamento automatico ogni 15 minuti con il calendario aperto.
+        </p>
       </div>
 
       <div className="space-y-2 border-t pt-4">
