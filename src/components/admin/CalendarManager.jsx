@@ -14,6 +14,33 @@ const CalendarManager = () => {
   const [syncing, setSyncing] = useState(false);
   const [range, setRange] = useState({ from: '', to: '' });
 
+  const [selected, setSelected] = useState([]);
+  const [anchor, setAnchor] = useState(null);
+
+  const daysBetween = (from, to) => {
+    const days = [];
+    const d = new Date(`${from}T00:00:00Z`);
+    while (days.length < 370 && d.toISOString().slice(0, 10) <= to) {
+      days.push(d.toISOString().slice(0, 10));
+      d.setUTCDate(d.getUTCDate() + 1);
+    }
+    return days;
+  };
+
+  // Clic: sceglie un giorno. Ctrl (o Cmd / Maiusc) + clic: tutti i giorni dal primo scelto a questo
+  const selectDay = (event, day) => {
+    if ((event.ctrlKey || event.metaKey || event.shiftKey) && anchor) {
+      const [from, to] = anchor < day ? [anchor, day] : [day, anchor];
+      setSelected(daysBetween(from, to));
+      return;
+    }
+    const same = selected.length === 1 && selected[0] === day;
+    setSelected(same ? [] : [day]);
+    setAnchor(same ? null : day);
+  };
+
+  const clearSelection = () => { setSelected([]); setAnchor(null); };
+
   const sync = async () => {
     setSyncing(true);
     try {
@@ -51,6 +78,7 @@ const CalendarManager = () => {
       ? await supabase.from('calendar_blocks').upsert(days.map(day => ({ day })))
       : await supabase.from('calendar_blocks').delete().in('day', days);
     if (error) return alert('❌ Errore: ' + error.message);
+    clearSelection();
     setBlocks(prev => {
       const copy = new Set(prev);
       days.forEach(day => (block ? copy.add(day) : copy.delete(day)));
@@ -60,13 +88,7 @@ const CalendarManager = () => {
 
   const applyRange = (block) => {
     if (!range.from || !range.to || range.to < range.from) return alert('❌ Controlla le date');
-    const days = [];
-    const d = new Date(`${range.from}T00:00:00Z`);
-    while (days.length < 370 && d.toISOString().slice(0, 10) <= range.to) {
-      days.push(d.toISOString().slice(0, 10));
-      d.setUTCDate(d.getUTCDate() + 1);
-    }
-    setDays(days, block);
+    setDays(daysBetween(range.from, range.to), block);
   };
 
   const saveLinks = async () => {
@@ -81,6 +103,7 @@ const CalendarManager = () => {
 
   if (!settings) return <p className="text-gray-500 py-10 text-center">Caricamento...</p>;
 
+  const show = (day) => day.split('-').reverse().join('/');
   const exportUrl = `${window.location.origin}/calendario/${settings.export_token}.ics`;
   const offset = (new Date(Date.UTC(month.y, month.m, 1)).getUTCDay() + 6) % 7; // si parte da lunedì
   const length = new Date(Date.UTC(month.y, month.m + 1, 0)).getUTCDate();
@@ -94,13 +117,13 @@ const CalendarManager = () => {
 
   return (
     <div className="space-y-6">
-      <div className="max-w-xl">
+      <div className="max-w-5xl">
         <div className="flex items-center justify-between mb-3">
           <button type="button" onClick={() => move(-1)} aria-label="Mese precedente" className="p-2 border rounded-lg"><ChevronLeft size={18} /></button>
           <h3 className="text-lg font-semibold capitalize">{title}</h3>
           <button type="button" onClick={() => move(1)} aria-label="Mese successivo" className="p-2 border rounded-lg"><ChevronRight size={18} /></button>
         </div>
-        <div className="grid grid-cols-7 gap-1 text-center text-sm">
+        <div className="grid grid-cols-7 gap-1 text-center text-base select-none">
           {['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].map(d => <div key={d} className="text-gray-500 py-1">{d}</div>)}
           {Array.from({ length: offset }, (_, i) => <div key={'v' + i} />)}
           {Array.from({ length }, (_, i) => {
@@ -111,15 +134,27 @@ const CalendarManager = () => {
             const color = airbnb ? 'bg-rose-500 text-white' : booking ? 'bg-blue-600 text-white'
               : mine ? 'bg-gray-700 text-white' : 'bg-green-50 text-gray-800 hover:bg-green-100';
             return (
-              <button key={day} type="button" disabled={day < today} onClick={() => setDays([day], !mine)}
-                className={`h-12 rounded-lg ${color} disabled:opacity-30`}>
+              <button key={day} type="button" disabled={day < today} onClick={e => selectDay(e, day)} aria-pressed={selected.includes(day)}
+                className={`h-16 md:h-24 rounded-lg md:text-xl font-medium ${color} ${selected.includes(day) ? 'ring-4 ring-inset ring-amber-400' : ''} disabled:opacity-30`}>
                 {i + 1}
-                {(airbnb || booking) && <span className="block text-[10px] leading-none">{airbnb && booking ? 'A+B' : airbnb ? 'Airbnb' : 'Booking'}{mine ? ' •' : ''}</span>}
+                {(airbnb || booking) && <span className="block text-xs leading-none mt-1">{airbnb && booking ? 'A+B' : airbnb ? 'Airbnb' : 'Booking'}{mine ? ' •' : ''}</span>}
               </button>
             );
           })}
         </div>
-        <p className="text-sm text-gray-600 mt-3">Tocca un giorno per bloccarlo o liberarlo. Verde: libero · grigio: bloccato da te · rosso: Airbnb · blu: Booking. Ogni giorno indica la notte.</p>
+        {selected.length > 0 && (
+          <div className="sticky bottom-2 mt-3 flex flex-wrap items-center gap-2 p-3 bg-amber-50 border border-amber-300 rounded-lg shadow">
+            <span className="flex-1 font-medium">
+              {selected.length === 1
+                ? `Selezionato: ${show(selected[0])}`
+                : `${selected.length} notti: dal ${show(selected[0])} al ${show(selected[selected.length - 1])}`}
+            </span>
+            <button type="button" onClick={() => setDays(selected, true)} className="px-4 py-2 bg-gray-700 text-white rounded-lg">Conferma blocco</button>
+            <button type="button" onClick={() => setDays(selected, false)} className="px-4 py-2 bg-white border rounded-lg">Libera</button>
+            <button type="button" onClick={clearSelection} className="px-4 py-2 text-gray-600">Annulla</button>
+          </div>
+        )}
+        <p className="text-sm text-gray-600 mt-3">Clicca un giorno e conferma. Per più giorni di fila clicca il primo, poi Ctrl + clic sull'ultimo. Verde: libero · grigio: bloccato da te · rosso: Airbnb · blu: Booking. Ogni giorno indica la notte.</p>
       </div>
 
       <div className="flex flex-wrap items-end gap-2">
