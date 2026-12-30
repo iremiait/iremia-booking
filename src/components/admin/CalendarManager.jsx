@@ -1,0 +1,158 @@
+import React, { useState, useEffect } from 'react';
+import { ChevronLeft, ChevronRight, RefreshCw, Copy, Save } from 'lucide-react';
+import { supabase } from '../../lib/supabase';
+
+const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+
+const CalendarManager = () => {
+  const now = new Date();
+  const today = iso(now.getFullYear(), now.getMonth(), now.getDate());
+  const [month, setMonth] = useState({ y: now.getFullYear(), m: now.getMonth() });
+  const [blocks, setBlocks] = useState(new Set());
+  const [settings, setSettings] = useState(null);
+  const [external, setExternal] = useState({});
+  const [syncing, setSyncing] = useState(false);
+  const [range, setRange] = useState({ from: '', to: '' });
+
+  const sync = async () => {
+    setSyncing(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const response = await fetch('/api/calendar-import', {
+        headers: { Authorization: `Bearer ${session?.access_token}` },
+      });
+      if (!response.ok) throw new Error(`Risposta ${response.status}`);
+      setExternal(await response.json());
+    } catch (error) {
+      alert('❌ Sincronizzazione non riuscita: ' + error.message);
+    }
+    setSyncing(false);
+  };
+
+  useEffect(() => {
+    const load = async () => {
+      const [b, s] = await Promise.all([
+        supabase.from('calendar_blocks').select('day').gte('day', iso(now.getFullYear(), now.getMonth(), 1)),
+        supabase.from('calendar_settings').select('*').maybeSingle(),
+      ]);
+      if (b.error || s.error || !s.data) {
+        alert('❌ Calendario non disponibile: hai eseguito calendario.sql su Supabase?');
+        return;
+      }
+      setBlocks(new Set(b.data.map(r => r.day)));
+      setSettings(s.data);
+      sync();
+    };
+    load();
+  }, []);
+
+  const setDays = async (days, block) => {
+    const { error } = block
+      ? await supabase.from('calendar_blocks').upsert(days.map(day => ({ day })))
+      : await supabase.from('calendar_blocks').delete().in('day', days);
+    if (error) return alert('❌ Errore: ' + error.message);
+    setBlocks(prev => {
+      const copy = new Set(prev);
+      days.forEach(day => (block ? copy.add(day) : copy.delete(day)));
+      return copy;
+    });
+  };
+
+  const applyRange = (block) => {
+    if (!range.from || !range.to || range.to < range.from) return alert('❌ Controlla le date');
+    const days = [];
+    const d = new Date(`${range.from}T00:00:00Z`);
+    while (days.length < 370 && d.toISOString().slice(0, 10) <= range.to) {
+      days.push(d.toISOString().slice(0, 10));
+      d.setUTCDate(d.getUTCDate() + 1);
+    }
+    setDays(days, block);
+  };
+
+  const saveLinks = async () => {
+    const { error } = await supabase.from('calendar_settings').update({
+      airbnb_ical_url: settings.airbnb_ical_url?.trim() || null,
+      booking_ical_url: settings.booking_ical_url?.trim() || null,
+    }).eq('id', 1);
+    if (error) return alert('❌ Errore: ' + error.message);
+    alert('✅ Link salvati');
+    sync();
+  };
+
+  if (!settings) return <p className="text-gray-500 py-10 text-center">Caricamento...</p>;
+
+  const exportUrl = `${window.location.origin}/calendario/${settings.export_token}.ics`;
+  const offset = (new Date(Date.UTC(month.y, month.m, 1)).getUTCDay() + 6) % 7; // si parte da lunedì
+  const length = new Date(Date.UTC(month.y, month.m + 1, 0)).getUTCDate();
+  const move = (step) => {
+    const d = new Date(Date.UTC(month.y, month.m + step, 1));
+    setMonth({ y: d.getUTCFullYear(), m: d.getUTCMonth() });
+  };
+  const title = new Date(Date.UTC(month.y, month.m, 1))
+    .toLocaleDateString('it-IT', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const input = 'px-3 py-2 border border-gray-300 rounded-lg';
+
+  return (
+    <div className="space-y-6">
+      <div className="max-w-xl">
+        <div className="flex items-center justify-between mb-3">
+          <button type="button" onClick={() => move(-1)} aria-label="Mese precedente" className="p-2 border rounded-lg"><ChevronLeft size={18} /></button>
+          <h3 className="text-lg font-semibold capitalize">{title}</h3>
+          <button type="button" onClick={() => move(1)} aria-label="Mese successivo" className="p-2 border rounded-lg"><ChevronRight size={18} /></button>
+        </div>
+        <div className="grid grid-cols-7 gap-1 text-center text-sm">
+          {['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'].map(d => <div key={d} className="text-gray-500 py-1">{d}</div>)}
+          {Array.from({ length: offset }, (_, i) => <div key={'v' + i} />)}
+          {Array.from({ length }, (_, i) => {
+            const day = iso(month.y, month.m, i + 1);
+            const airbnb = external.airbnb?.days?.includes(day);
+            const booking = external.booking?.days?.includes(day);
+            const mine = blocks.has(day);
+            const color = airbnb ? 'bg-rose-500 text-white' : booking ? 'bg-blue-600 text-white'
+              : mine ? 'bg-gray-700 text-white' : 'bg-green-50 text-gray-800 hover:bg-green-100';
+            return (
+              <button key={day} type="button" disabled={day < today} onClick={() => setDays([day], !mine)}
+                className={`h-12 rounded-lg ${color} disabled:opacity-30`}>
+                {i + 1}
+                {(airbnb || booking) && <span className="block text-[10px] leading-none">{airbnb && booking ? 'A+B' : airbnb ? 'Airbnb' : 'Booking'}{mine ? ' •' : ''}</span>}
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-sm text-gray-600 mt-3">Tocca un giorno per bloccarlo o liberarlo. Verde: libero · grigio: bloccato da te · rosso: Airbnb · blu: Booking. Ogni giorno indica la notte.</p>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="text-sm">Dal<br /><input type="date" min={today} value={range.from} onChange={e => setRange({ ...range, from: e.target.value })} className={input} /></label>
+        <label className="text-sm">All'ultima notte<br /><input type="date" min={today} value={range.to} onChange={e => setRange({ ...range, to: e.target.value })} className={input} /></label>
+        <button type="button" onClick={() => applyRange(true)} className="px-4 py-2 bg-gray-700 text-white rounded-lg">Blocca</button>
+        <button type="button" onClick={() => applyRange(false)} className="px-4 py-2 border rounded-lg">Libera</button>
+      </div>
+
+      <div className="space-y-3 border-t pt-4">
+        <h3 className="font-semibold">Importa da Airbnb e Booking</h3>
+        {[['airbnb', 'Link calendario Airbnb (.ics)'], ['booking', 'Link calendario Booking (.ics)']].map(([name, label]) => (
+          <label key={name} className="block text-sm">{label}
+            <input type="url" value={settings[`${name}_ical_url`] || ''} onChange={e => setSettings({ ...settings, [`${name}_ical_url`]: e.target.value })} className={`${input} w-full`} />
+            {external[name]?.error && <span className="text-red-600">Non letto: {external[name].error}</span>}
+          </label>
+        ))}
+        <div className="flex gap-2">
+          <button type="button" onClick={saveLinks} className="px-4 py-2 bg-teal-600 text-white rounded-lg flex items-center gap-2"><Save size={16} />Salva link</button>
+          <button type="button" onClick={sync} disabled={syncing} className="px-4 py-2 border rounded-lg flex items-center gap-2 disabled:opacity-50"><RefreshCw size={16} />{syncing ? 'Sincronizzo...' : 'Sincronizza'}</button>
+        </div>
+      </div>
+
+      <div className="space-y-2 border-t pt-4">
+        <h3 className="font-semibold">Esporta verso Airbnb e Booking</h3>
+        <p className="text-sm text-gray-600">Incolla questo link in entrambi i portali. Contiene solo i giorni bloccati da te. Non condividerlo.</p>
+        <div className="flex gap-2">
+          <input readOnly value={exportUrl} className={`${input} flex-1 text-sm`} />
+          <button type="button" onClick={() => navigator.clipboard.writeText(exportUrl).then(() => alert('✅ Link copiato'))} className="px-4 py-2 border rounded-lg" aria-label="Copia link"><Copy size={16} /></button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CalendarManager;
