@@ -104,6 +104,13 @@ const CalendarManager = () => {
   if (!settings) return <p className="text-gray-500 py-10 text-center">Caricamento...</p>;
 
   const show = (day) => day.split('-').reverse().join('/');
+  // I prossimi 12 mesi, per saltare direttamente a uno di essi
+  const months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(now.getFullYear(), now.getMonth() + i, 1)));
+  const selectMonth = () => {
+    const days = daysBetween(iso(month.y, month.m, 1), iso(month.y, month.m + 1, 0)).filter(day => day >= today);
+    setSelected(days);
+    setAnchor(days[0] || null);
+  };
   const exportUrl = `${window.location.origin}/calendario/${settings.export_token}.ics`;
   const offset = (new Date(Date.UTC(month.y, month.m, 1)).getUTCDay() + 6) % 7; // si parte da lunedì
   const length = new Date(Date.UTC(month.y, month.m + 1, 0)).getUTCDate();
@@ -118,6 +125,17 @@ const CalendarManager = () => {
   return (
     <div className="space-y-6">
       <div className="max-w-3xl mx-auto">
+        <div className="flex flex-wrap justify-center gap-2 mb-4">
+          {months.map(d => {
+            const active = d.getUTCFullYear() === month.y && d.getUTCMonth() === month.m;
+            return (
+              <button key={d.toISOString()} type="button" onClick={() => setMonth({ y: d.getUTCFullYear(), m: d.getUTCMonth() })}
+                className={`px-3 py-1.5 rounded-lg text-sm capitalize ${active ? 'bg-amber-700 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
+                {d.toLocaleDateString('it-IT', { month: 'short', year: '2-digit', timeZone: 'UTC' })}
+              </button>
+            );
+          })}
+        </div>
         <div className="flex items-center justify-between mb-3">
           <button type="button" onClick={() => move(-1)} aria-label="Mese precedente" className="p-2 border rounded-lg"><ChevronLeft size={18} /></button>
           <h3 className="text-lg font-semibold capitalize">{title}</h3>
@@ -141,6 +159,9 @@ const CalendarManager = () => {
               </button>
             );
           })}
+        </div>
+        <div className="text-center mt-3">
+          <button type="button" onClick={selectMonth} className="px-4 py-2 border rounded-lg text-sm hover:bg-gray-50">Seleziona tutto il mese</button>
         </div>
         {selected.length > 0 && (
           <div className="sticky bottom-2 mt-3 flex flex-wrap items-center gap-2 p-3 bg-amber-50 border border-amber-300 rounded-lg shadow">
