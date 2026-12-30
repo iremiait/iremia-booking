@@ -117,7 +117,7 @@ const CalendarManager = () => {
 
   return (
     <div className="space-y-6">
-      <div className="max-w-5xl">
+      <div className="max-w-3xl mx-auto">
         <div className="flex items-center justify-between mb-3">
           <button type="button" onClick={() => move(-1)} aria-label="Mese precedente" className="p-2 border rounded-lg"><ChevronLeft size={18} /></button>
           <h3 className="text-lg font-semibold capitalize">{title}</h3>
@@ -135,7 +135,7 @@ const CalendarManager = () => {
               : mine ? 'bg-gray-700 text-white' : 'bg-green-50 text-gray-800 hover:bg-green-100';
             return (
               <button key={day} type="button" disabled={day < today} onClick={e => selectDay(e, day)} aria-pressed={selected.includes(day)}
-                className={`h-16 md:h-24 rounded-lg md:text-xl font-medium ${color} ${selected.includes(day) ? 'ring-4 ring-inset ring-amber-400' : ''} disabled:opacity-30`}>
+                className={`h-14 md:h-20 rounded-lg md:text-lg font-medium ${color} ${selected.includes(day) ? 'ring-4 ring-inset ring-amber-400' : ''} disabled:opacity-30`}>
                 {i + 1}
                 {(airbnb || booking) && <span className="block text-xs leading-none mt-1">{airbnb && booking ? 'A+B' : airbnb ? 'Airbnb' : 'Booking'}{mine ? ' •' : ''}</span>}
               </button>
