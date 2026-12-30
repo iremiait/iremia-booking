@@ -71,7 +71,7 @@ const CalendarManager = () => {
   useEffect(() => {
     const load = async () => {
       const [b, s] = await Promise.all([
-        supabase.from('calendar_blocks').select('day').gte('day', iso(now.getFullYear(), now.getMonth(), 1)),
+        supabase.from('calendar_blocks').select('day').gte('day', iso(now.getFullYear(), now.getMonth() - 3, 1)),
         supabase.from('calendar_settings').select('*').maybeSingle(),
       ]);
       if (b.error || s.error || !s.data) {
@@ -124,8 +124,8 @@ const CalendarManager = () => {
   if (!settings) return <p className="text-gray-500 py-10 text-center">Caricamento...</p>;
 
   const show = (day) => day.split('-').reverse().join('/');
-  // I prossimi 12 mesi, per saltare direttamente a uno di essi
-  const months = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(now.getFullYear(), now.getMonth() + i, 1)));
+  // 20 mesi: i 3 passati, quello in corso e i 16 successivi
+  const months = Array.from({ length: 20 }, (_, i) => new Date(Date.UTC(now.getFullYear(), now.getMonth() + i - 3, 1)));
   const selectMonth = () => {
     const days = daysBetween(iso(month.y, month.m, 1), iso(month.y, month.m + 1, 0)).filter(day => day >= today);
     setSelected(days);
@@ -145,12 +145,12 @@ const CalendarManager = () => {
   return (
     <div className="space-y-6">
       <div className="max-w-3xl mx-auto">
-        <div className="flex flex-wrap justify-center gap-2 mb-4">
+        <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-1 mb-4">
           {months.map(d => {
             const active = d.getUTCFullYear() === month.y && d.getUTCMonth() === month.m;
             return (
               <button key={d.toISOString()} type="button" onClick={() => setMonth({ y: d.getUTCFullYear(), m: d.getUTCMonth() })}
-                className={`px-3 py-1.5 rounded-lg text-sm capitalize ${active ? 'bg-amber-700 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
+                className={`px-1 py-1.5 whitespace-nowrap rounded-lg text-sm capitalize ${active ? 'bg-amber-700 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
                 {d.toLocaleDateString('it-IT', { month: 'short', year: '2-digit', timeZone: 'UTC' })}
               </button>
             );
