@@ -138,9 +138,22 @@ const CalendarManager = () => {
   const conflicts = (external.airbnb?.days || [])
     .filter(day => day >= today && external.booking?.days?.includes(day))
     .sort();
-  const exportUrl = `${window.location.origin}/calendario/${settings.export_token}.ics`;
   const offset = (new Date(Date.UTC(month.y, month.m, 1)).getUTCDay() + 6) % 7; // si parte da lunedì
   const length = new Date(Date.UTC(month.y, month.m + 1, 0)).getUTCDate();
+  // Resoconto del mese mostrato: ogni notte è contata una sola volta
+  const summary = { free: 0, airbnb: 0, booking: 0, both: 0, mine: 0 };
+  for (let i = 1; i <= length; i++) {
+    const day = iso(month.y, month.m, i);
+    const a = external.airbnb?.days?.includes(day);
+    const b = external.booking?.days?.includes(day);
+    summary[a && b ? 'both' : a ? 'airbnb' : b ? 'booking' : blocks.has(day) ? 'mine' : 'free'] += 1;
+  }
+  const busy = length - summary.free;
+  const sources = [
+    ['airbnb', 'Airbnb', 'bg-rose-500'], ['booking', 'Booking', 'bg-blue-600'],
+    ['both', 'Airbnb + Booking', 'bg-purple-700'], ['mine', 'Bloccati da te', 'bg-gray-700'],
+  ].filter(([key]) => summary[key] > 0);
+  const exportUrl = `${window.location.origin}/calendario/${settings.export_token}.ics`;
   const move = (step) => {
     const d = new Date(Date.UTC(month.y, month.m + step, 1));
     setMonth({ y: d.getUTCFullYear(), m: d.getUTCMonth() });
@@ -197,6 +210,17 @@ const CalendarManager = () => {
               </button>
             );
           })}
+        </div>
+        <div className="mt-4 p-4 border rounded-lg bg-gray-50">
+          <p className="font-semibold"><span className="capitalize">{title}</span>: {length} giorni ({summary.free} liberi e {busy} occupati)</p>
+          {sources.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {sources.map(([key, label, dot]) => (
+                <li key={key} className="flex items-center gap-2"><span className={`w-3 h-3 rounded-full ${dot}`} />{label}: {summary[key]}</li>
+              ))}
+            </ul>
+          )}
+          {Object.values(external).some(r => r.error) && <p className="mt-2 text-sm text-red-600">Un portale non è stato letto: il conteggio potrebbe essere incompleto.</p>}
         </div>
         <div className="text-center mt-3">
           <button type="button" onClick={selectMonth} disabled={iso(month.y, month.m + 1, 0) < minDay} className="disabled:opacity-40 px-4 py-2 border rounded-lg text-sm hover:bg-gray-50">Seleziona tutto il mese</button>
