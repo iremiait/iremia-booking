@@ -8,6 +8,7 @@ const SYNC_EVERY = 15 * 60 * 1000;
 
 const CalendarManager = () => {
   const now = new Date();
+  const today = iso(now.getFullYear(), now.getMonth(), now.getDate());
   const minDay = iso(now.getFullYear(), now.getMonth(), now.getDate() - 15); // modificabili fino a 15 giorni fa
   const [month, setMonth] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const [blocks, setBlocks] = useState(new Set());
@@ -133,6 +134,10 @@ const CalendarManager = () => {
     setSelected(days);
     setAnchor(days[0] || null);
   };
+  // Notti occupate su entrambi i portali, da oggi in avanti
+  const conflicts = (external.airbnb?.days || [])
+    .filter(day => day >= today && external.booking?.days?.includes(day))
+    .sort();
   const exportUrl = `${window.location.origin}/calendario/${settings.export_token}.ics`;
   const offset = (new Date(Date.UTC(month.y, month.m, 1)).getUTCDay() + 6) % 7; // si parte da lunedì
   const length = new Date(Date.UTC(month.y, month.m + 1, 0)).getUTCDate();
@@ -147,6 +152,17 @@ const CalendarManager = () => {
   return (
     <div className="space-y-6">
       <div className="max-w-3xl mx-auto">
+        {conflicts.length > 0 && (
+          <div role="alert" className="mb-4 p-3 bg-purple-50 border-2 border-purple-700 rounded-lg text-purple-900">
+            <p className="font-bold">⚠️ Da verificare: {conflicts.length === 1 ? '1 notte occupata' : `${conflicts.length} notti occupate`} sia su Airbnb sia su Booking</p>
+            <div className="flex flex-wrap gap-2 mt-2">
+              {conflicts.map(day => (
+                <button key={day} type="button" onClick={() => setMonth({ y: Number(day.slice(0, 4)), m: Number(day.slice(5, 7)) - 1 })}
+                  className="px-2 py-1 bg-purple-700 text-white rounded text-sm">{day.split('-').reverse().join('/')}</button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-1 mb-4">
           {months.map(d => {
             const active = d.getUTCFullYear() === month.y && d.getUTCMonth() === month.m;
@@ -171,7 +187,7 @@ const CalendarManager = () => {
             const airbnb = external.airbnb?.days?.includes(day);
             const booking = external.booking?.days?.includes(day);
             const mine = blocks.has(day);
-            const color = day < minDay ? (mine || airbnb || booking ? 'bg-gray-400 text-white' : 'bg-gray-100 text-gray-400') : airbnb ? 'bg-rose-500 text-white' : booking ? 'bg-blue-600 text-white'
+            const color = day < minDay ? (mine || airbnb || booking ? 'bg-gray-400 text-white' : 'bg-gray-100 text-gray-400') : airbnb && booking ? 'bg-purple-700 text-white animate-pulse' : airbnb ? 'bg-rose-500 text-white' : booking ? 'bg-blue-600 text-white'
               : mine ? 'bg-gray-700 text-white' : 'bg-green-50 text-gray-800 hover:bg-green-100';
             return (
               <button key={day} type="button" disabled={day < minDay} onClick={e => selectDay(e, day)} aria-pressed={selected.includes(day)}
@@ -197,7 +213,7 @@ const CalendarManager = () => {
             <button type="button" onClick={clearSelection} className="px-4 py-2 text-gray-600">Annulla</button>
           </div>
         )}
-        <p className="text-sm text-gray-600 mt-3">Clicca un giorno e conferma. Per più giorni di fila clicca il primo, poi Ctrl + clic sull'ultimo. Verde: libero · grigio: bloccato da te · rosso: Airbnb · blu: Booking. Ogni giorno indica la notte.</p>
+        <p className="text-sm text-gray-600 mt-3">Clicca un giorno e conferma. Per più giorni di fila clicca il primo, poi Ctrl + clic sull'ultimo. Verde: libero · grigio: bloccato da te · rosso: Airbnb · blu: Booking · viola lampeggiante: entrambi, da verificare. Ogni giorno indica la notte.</p>
       </div>
 
       <div className="flex flex-wrap items-end gap-2">
